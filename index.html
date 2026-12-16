@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keyburrow</title>
+  <meta name="description" content="Bite-sized piano lessons with Digby the badger.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b2035">
+
+  <!-- Makes it installable and full screen on the iPad -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Keyburrow">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. Start: the tap that switches sound on -->
+  <main id="start-screen" class="screen">
+    <div id="start-digby"></div>
+    <h1>Keyburrow</h1>
+    <p>Learn piano a few minutes at a time.</p>
+    <button id="start-button" class="btn big">Tap to start</button>
+    <p class="small">Turn your volume up first.</p>
+    <p class="small" id="install-hint" hidden>Before you begin, tap Share, then Add to Home Screen. Progress made here in Safari won’t move over.</p>
+  </main>
+
+  <!-- 2. Path: the burrow -->
+  <main id="path-screen" class="screen" hidden>
+    <div class="topbar">
+      <span class="wordmark">Keyburrow</span>
+      <button id="stats" aria-haspopup="dialog"></button>
+    </div>
+    <div id="path"></div>
+  </main>
+
+  <!-- 3. Lesson -->
+  <main id="lesson-screen" class="screen" hidden>
+    <div class="lesson-top">
+      <button id="lesson-quit" class="round" aria-label="Leave lesson"></button>
+      <div id="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100">
+        <span id="lesson-progress-fill"></span>
+      </div>
+    </div>
+    <div id="lesson-stage"></div>
+    <div id="lesson-bar" class="lesson-bar"></div>
+    <div id="lesson-piano" class="lesson-piano"></div>
+  </main>
+
+  <!-- 4. Results -->
+  <main id="results-screen" class="screen" hidden>
+    <div id="results"></div>
+  </main>
+
+  <dialog id="sheet"></dialog>
+  <div id="toast" role="status"></div>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+
+  <!-- Order matters: each file uses the ones above it -->
+  <script src="js/audio.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/curriculum.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/celebrate.js"></script>
+  <script src="js/path.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

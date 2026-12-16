@@ -1,0 +1,51 @@
+# Keyburrow
+
+Bite-sized piano lessons for iPad, taught by Digby the badger. It is plain HTML, CSS and JavaScript, with nothing to install or build.
+
+## Try it on your laptop
+
+Double-click `index.html`. Everything works except offline mode and installing, which need a web address. With a mouse, "press both keys" questions accept two clicks within 2 seconds.
+
+## Put it online with GitHub Pages (free)
+
+1. Go to <https://github.com/signup> and make a free account. Your username will be part of your app's web address.
+2. Click the **+** at the top right, then **New repository**.
+3. Name it `keyburrow`, choose **Public**, leave everything else alone, and click **Create repository**.
+4. On the next page, click the link **uploading an existing file**.
+5. In File Explorer, open this `keyburrow` folder, press **Ctrl+A** to select everything inside it, and drag it all onto the GitHub page. Drag the contents, not the folder itself: `index.html` must be at the top level.
+6. Wait until the files are listed, including ones that start with `css/`, `js/` and `icons/`. Click **Commit changes**.
+7. Click **Settings** (top of the repository), then **Pages** (left side).
+8. Under **Branch**, change **None** to **main**, leave the folder as **/ (root)**, and click **Save**.
+9. Wait a minute or two and refresh the page. Your address appears at the top: `https://YOUR-USERNAME.github.io/keyburrow/`
+
+A public repository means anyone can see the code. Your progress is never uploaded. It stays on your iPad.
+
+## Install it on your iPad
+
+1. Open your address in **Safari**.
+2. Tap the **Share** button, then **Add to Home Screen**, then **Add**. (On some versions Share is inside the **...** menu. If you see **Open as Web App**, leave it on.)
+3. Open Keyburrow from the Home Screen once while you are online. After that it works offline.
+
+Install it before you start playing. The Home Screen app and Safari keep separate progress.
+
+## Update it later
+
+In your repository choose **Add file > Upload files**, drag in the changed files the same way, and commit. The iPad picks up the new version the next time you open the app online. Your progress is kept.
+
+## What each file does
+
+| File | Job |
+| --- | --- |
+| `index.html` | The one page, with every screen in it |
+| `css/style.css` | Colors, sizes and layout |
+| `js/audio.js` | Piano sound and sound effects |
+| `js/store.js` | Saved progress, XP, daily goal and streak rules |
+| `js/keyboard.js` | The multi-touch piano |
+| `js/mascot.js` | Drawings of Digby and the icons |
+| `js/curriculum.js` | **Units and lessons. Edit this to change what is taught** |
+| `js/lesson.js` | Runs a lesson, with one function per exercise type |
+| `js/celebrate.js` | Flying notes and sparks |
+| `js/path.js` | The scrolling burrow |
+| `js/app.js` | Connects the screens together |
+| `sw.js` | Offline mode. New files must be added to its list |
+| `manifest.webmanifest` | Name, icon and colors for the installed app |
