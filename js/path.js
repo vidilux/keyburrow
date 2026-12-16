@@ -4,6 +4,7 @@
 const Path = (() => {
   const ROW = 148;             // height of one chamber's row
   const HEADER = 120;          // space for the unit's name
+  const SIGN = 76;             // extra space where a new section begins
   // How far each chamber leans from the middle: -1 is left, 1 is right.
   const LEANS = [-0.55, 0.5, -0.35, 0.6, 0];
 
@@ -11,21 +12,24 @@ const Path = (() => {
   function draw(host, onPick) {
     const width = host.clientWidth;
     const swing = Math.min(width * 0.3, 270);          // how wide the tunnel winds
-    const current = ALL_LESSONS.find(l => !Store.isDone(l.id));
+    const current = nextLesson();
 
     host.replaceChildren(meadow(), ...UNITS.map((unit, n) => {
       const flip = n % 2 ? -1 : 1;                     // mirror every other unit
+      const section = SECTIONS[unit.id];
+      const top = HEADER + (section ? SIGN : 0);
       const spots = unit.lessons.map((lesson, i) => ({
         lesson,
         x: width / 2 + LEANS[i % LEANS.length] * flip * swing,
-        y: HEADER + ROW * (i + 0.5),
+        y: top + ROW * (i + 0.5),
       }));
-      const height = HEADER + ROW * unit.lessons.length + 30;
+      const height = top + ROW * unit.lessons.length + 30;
 
       const layer = make('section', { class: 'layer', style: `height:${height}px; --soil:${unit.color}` });
       layer.append(
-        make('div', { class: 'layer-art', html: tunnel(width, height, spots, n) }),
-        header(unit, n));
+        make('div', { class: 'layer-art', html: tunnel(width, height, spots, n, top) }),
+        section ? make('div', { class: 'section-sign' }, section) : '',
+        header(unit, n, top));
       spots.forEach(spot => layer.append(...chamber(spot, unit, width, spot.lesson === current, onPick)));
       return layer;
     }));
@@ -43,33 +47,29 @@ const Path = (() => {
       </svg>` });
   }
 
-  function header(unit, n) {
+  function header(unit, n, top) {
     const done = unit.lessons.filter(l => Store.isDone(l.id)).length;
-    const built = unit.lessons.some(isBuilt);
-    return make('header', { class: 'layer-title' },
+    const skipped = n < startUnit() && !done;          // above the player's starting level
+    return make('header', { class: 'layer-title', style: `top:${top - 94}px` },
       make('h2', {}, `Unit ${n + 1}: ${unit.title}`),
-      make('p', {}, built ? `${done} of ${unit.lessons.length} chambers lit` : 'Not built yet'));
+      make('p', {}, skipped ? 'Skipped for now. Open any time.' : `${done} of ${unit.lessons.length} chambers lit`));
   }
 
   /* The tunnel: one thick line through every chamber. It enters and leaves
      each layer in the middle, so the layers join up. */
-  function tunnel(width, height, spots, n) {
-    const points = [{ x: width / 2, y: -2 }, { x: width / 2, y: HEADER - 24 }, ...spots, { x: width / 2, y: height + 2 }];
+  function tunnel(width, height, spots, n, top) {
+    const points = [{ x: width / 2, y: -2 }, { x: width / 2, y: top - 24 }, ...spots, { x: width / 2, y: height + 2 }];
     let line = `M${points[0].x} ${points[0].y}`;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1], b = points[i], mid = (a.y + b.y) / 2;
       line += ` C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
     }
 
-    // Light the tunnel as far as the player has dug.
-    const lit = spots.filter(s => Store.isDone(s.lesson.id));
+    // Light the tunnel between neighboring chambers that are both done.
     let glow = '';
-    if (lit.length > 1) {
-      glow = `M${lit[0].x} ${lit[0].y}`;
-      for (let i = 1; i < lit.length; i++) {
-        const a = lit[i - 1], b = lit[i], mid = (a.y + b.y) / 2;
-        glow += ` C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
-      }
+    for (let i = 1; i < spots.length; i++) {
+      const a = spots[i - 1], b = spots[i], mid = (a.y + b.y) / 2;
+      if (Store.isDone(a.lesson.id) && Store.isDone(b.lesson.id)) glow += `M${a.x} ${a.y}C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
     }
 
     // Pebbles in the soil. The "random" spots are worked out from the unit
@@ -90,7 +90,7 @@ const Path = (() => {
   /* One lesson: a round chamber, its name, and Digby if it's next. */
   function chamber({ lesson, x, y }, unit, width, isCurrent, onPick) {
     const done = Store.isDone(lesson.id);
-    const open = isUnlocked(lesson) && isBuilt(lesson);
+    const open = isUnlocked(lesson);
     const state = done ? 'done' : open ? 'open' : 'locked';
     const glyph = !open ? Icons.lock : Icons[lesson.glyph] || null;
 
@@ -101,7 +101,10 @@ const Path = (() => {
       onclick: () => onPick(lesson, unit),
     });
     if (glyph) button.innerHTML = glyph;
-    else button.textContent = lesson.glyph;
+    else {
+      button.textContent = lesson.glyph;
+      if (lesson.glyph.length > 3) button.style.fontSize = lesson.glyph.length > 5 ? '17px' : '24px';
+    }
     if (done) button.append(make('span', { class: 'tick', html: Icons.check }));
 
     // Put the name on whichever side has more room.

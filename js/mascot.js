@@ -49,19 +49,21 @@ function Digby(mood = 'happy') {
   </svg>`;
 }
 
-/* A right hand seen from above, as you see your own on the keys.
+/* A hand seen from above, as you see your own on the keys. It draws the right
+   hand, or the left if `left` is true.
    `lit` lists the fingers to light up. 1 is the thumb, 5 is the pinky. */
-function RightHand(lit = [], showNumbers = true) {
+function Hand(lit = [], showNumbers = true, left = false) {
+  const flip = x => (left ? 188 - x : x);
   const tips = { 1: [30, 100], 2: [66, 40], 3: [98, 24], 4: [129, 34], 5: [157, 60] };
   const bases = { 1: [72, 146], 2: [78, 112], 3: [99, 108], 4: [120, 111], 5: [139, 120] };
   const fingers = [1, 2, 3, 4, 5].map(n => {
-    const [x, y] = tips[n], [bx, by] = bases[n];
+    const x = flip(tips[n][0]), y = tips[n][1], bx = flip(bases[n][0]), by = bases[n][1];
     const on = lit.includes(n);
     return `<path d="M${bx} ${by}L${x} ${y}" stroke="${on ? '#ffc044' : '#c3b4d2'}" stroke-width="25" stroke-linecap="round"/>` +
       (showNumbers ? `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="#2a2230">${n}</text>` : '');
   }).join('');
-  return `<svg viewBox="8 4 172 188" role="img" aria-label="Right hand${lit.length === 1 && showNumbers ? `, finger ${lit[0]} lit` : ''}">
-    <rect x="65" y="98" width="87" height="84" rx="32" fill="#a796b8"/>${fingers}</svg>`;
+  return `<svg viewBox="8 4 172 188" role="img" aria-label="${left ? 'Left' : 'Right'} hand${lit.length === 1 && showNumbers ? `, finger ${lit[0]} lit` : ''}">
+    <rect x="${left ? 36 : 65}" y="98" width="87" height="84" rx="32" fill="#a796b8"/>${fingers}</svg>`;
 }
 
 const icon = inner => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
@@ -78,6 +80,11 @@ const Icons = {
   // XP is a gold nugget.
   nugget:  icon('<path d="M7 5.5l7-1.5 6 5-1 7-6 4.5-8-2.5-2-7z" fill="currentColor"/>'),
   hand:    icon('<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8.5c0 3.5-2 6-5.5 6-2.5 0-4-1-5.2-3L4 13.5a1.4 1.4 0 0 1 2.3-1.5L8 14"/>'),
+  lefthand: icon('<g transform="matrix(-1 0 0 1 24 0)"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8.5c0 3.5-2 6-5.5 6-2.5 0-4-1-5.2-3L4 13.5a1.4 1.4 0 0 1 2.3-1.5L8 14"/></g>'),
+  clef:    icon('<path transform="translate(12.5 15.5) scale(.25)" stroke-width="8" d="M2 5C-5 5 -7 -2 -3 -6C2 -12 12 -8 12 1C12 9 5 13 -2 12C-12 11 -16 2 -13 -8C-10 -20 5 -27 7 -41C8 -50 3 -55 0 -51C-5 -45 -3 -34 -1 -24L6 18C8 28 -2 33 -7 27"/>'),
+  bass:    icon('<path transform="translate(9.5 8.5) scale(.48)" stroke-width="4.5" d="M-10 0C-11 -9 -3 -13 2 -12C13 -10 12 4 6 13C2 20 -4 25 -12 29M18 -6v.1M18 6v.1"/>'),
+  half:    icon('<ellipse cx="9" cy="18" rx="4.2" ry="3" transform="rotate(-20 9 18)"/><path d="M13.2 17V3"/>'),
+  whole:   icon('<ellipse cx="12" cy="12" rx="7" ry="4.6" transform="rotate(-15 12 12)"/>'),
   keys:    icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 13v6M15 13v6"/><path d="M8 5h3v8H8zM13.5 5h3v8h-3z" fill="currentColor" stroke="none"/>'),
   gate:    icon('<path d="M5 20v-9a7 7 0 0 1 14 0v9M3 20h18"/><path d="M9.5 20v-8M14.5 20v-8M5 15h14"/>'),
 };

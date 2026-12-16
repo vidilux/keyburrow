@@ -20,7 +20,7 @@ const App = (() => {
     Sound.note(64, { when: 0.12, hold: 0.8 });
     Sound.note(67, { when: 0.24, hold: 0.8 });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    if (!Store.goal) chooseGoal(true);
+    if (!Store.goal) chooseLevel(true);
     else openPath();
   }
 
@@ -29,6 +29,7 @@ const App = (() => {
     refreshPath();
     Path.showCurrent($('path'), smooth);
     tellStreakNews();
+    offerUpdate();
   }
 
   let drawnWidth = 0;                      // how wide the window was when the path was drawn
@@ -90,19 +91,35 @@ const App = (() => {
     if (!box.open) box.showModal();
   }
 
-  /* ---------- Daily goal ---------- */
+  /* ---------- Starting level and daily goal ---------- */
+
+  /* A list where you pick one. `items` are { id, name, about, extra }.
+     Returns the list, with the picked id in `list.chosen`. */
+  function pickList(items, chosen) {
+    const list = make('div', { class: 'goal-options' });
+    list.chosen = chosen;
+    const options = items.map(item => make('button', { class: 'goal-option', 'aria-pressed': String(item.id === chosen), onclick() {
+      list.chosen = item.id;
+      options.forEach(o => o.setAttribute('aria-pressed', String(o === this)));
+    } }, make('b', {}, item.name), make('span', {}, item.about), item.extra ? make('span', { class: 'goal-xp' }, item.extra) : null));
+    list.append(...options);
+    return list;
+  }
+
+  /* How good are you already? This decides where on the path you begin. */
+  function chooseLevel(firstTime = false) {
+    const list = pickList(LEVELS, Store.level || LEVELS[0].id);
+    const save = () => { Store.setLevel(list.chosen); if (firstTime) chooseGoal(true); else openPath(); };
+    sheet(null, firstTime ? 'Hi, I’m Digby! How well do you play?' : 'Your level',
+      make('div', {}, make('p', {}, firstTime ? 'You’ll start at the right depth. You can change this later.' :
+        'This moves your starting point. Everything you’ve finished stays finished.'), list),
+      firstTime ? [{ text: 'Next', onTap: save }] : [{ text: 'Cancel', quiet: true }, { text: 'Save level', onTap: save }], !firstTime);
+  }
 
   function chooseGoal(firstTime = false) {
-    let chosen = Store.goal || 'regular';
-    const options = Object.entries(Store.GOALS).map(([id, g]) =>
-      make('button', { class: 'goal-option', 'aria-pressed': String(id === chosen), onclick() {
-        chosen = id;
-        options.forEach(o => o.setAttribute('aria-pressed', String(o === this)));
-      } }, make('b', {}, g.name), make('span', {}, g.about), make('span', { class: 'goal-xp' }, `${g.xp} XP`)));
-
-    sheet(firstTime ? 'happy' : null, firstTime ? 'Hi, I’m Digby! How much shall we dig each day?' : 'Your daily goal',
-      make('div', { class: 'goal-options' }, ...options),
-      [{ text: firstTime ? 'Start digging' : 'Save goal', onTap() { Store.setGoal(chosen); openPath(); } }],
+    const list = pickList(Object.entries(Store.GOALS).map(([id, g]) => ({ ...g, id, extra: `${g.xp} XP` })), Store.goal || 'regular');
+    sheet(firstTime ? 'happy' : null, firstTime ? 'How much shall we dig each day?' : 'Your daily goal', list,
+      [{ text: firstTime ? 'Start digging' : 'Save goal', onTap() { Store.setGoal(list.chosen); openPath(); } }],
       !firstTime);
   }
 
@@ -123,28 +140,26 @@ const App = (() => {
           ...fact('Best streak', s.best === 1 ? '1 day' : `${s.best} days`),
           ...fact('Today', `${Store.todayXp} of ${goal.xp} XP`),
           ...fact('All time', `${Store.xp} XP`)),
-        make('button', { class: 'link', onclick: confirmErase }, 'Erase my progress')),
+        make('div', { class: 'links' },
+          make('button', { class: 'link', onclick: () => chooseLevel() }, 'Change my level'),
+          make('button', { class: 'link', onclick: confirmErase }, 'Erase my progress'))),
       [{ text: 'Change daily goal', quiet: true, onTap: () => chooseGoal() }, { text: 'Done' }]);
   }
   const fact = (name, value) => [make('dt', {}, name), make('dd', {}, value)];
 
   function confirmErase() {
     sheet('sad', 'Erase everything?', 'This removes your XP, streak and lessons from this device. It can’t be undone.', [
-      { text: 'Erase', quiet: true, onTap() { Store.erase(); chooseGoal(true); } },
+      { text: 'Erase', quiet: true, onTap() { Store.erase(); chooseLevel(true); } },
       { text: 'Keep my progress' },
     ]);
   }
 
   /* ---------- Choosing and playing a lesson ---------- */
 
-  function pickLesson(lesson, unit) {
-    if (!isBuilt(lesson)) {
-      const ready = isUnlocked(lesson) ? 'You’ve dug all the way here! ' : '';
-      return toast(`${ready}“${unit.title}” hasn’t been built yet.`);
-    }
+  function pickLesson(lesson) {
     if (!isUnlocked(lesson)) {
-      const next = ALL_LESSONS.find(l => !Store.isDone(l.id));
-      return toast(`Finish “${next.title}” first.`);
+      const before = ALL_LESSONS[ALL_LESSONS.indexOf(lesson) - 1];
+      return toast(`Finish “${before.title}” first. Too easy? Tap your streak to change your level.`);
     }
     const done = Store.isDone(lesson.id);
     sheet(null, lesson.title, lesson.blurb, [
@@ -233,7 +248,23 @@ const App = (() => {
     t.textContent = text;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+  }
+
+  /* ---------- New versions ---------- */
+
+  /* sw.js downloads a new version in full, then it waits here for a good
+     moment. A lesson is never interrupted. */
+  let newVersion = null, updating = false;
+  function offerUpdate() {
+    if (!newVersion || $('sheet').open) return;
+    const switchOver = () => { updating = true; newVersion.postMessage('switch'); };
+    if (screen === 'start') return switchOver();
+    if (screen !== 'path') return;
+    sheet('cheer', 'Keyburrow has been updated', 'It takes a second to load. Your progress stays.', [
+      { text: 'Later', quiet: true, onTap() { newVersion = null; } },      // it'll switch next time you open the app
+      { text: 'Update now', onTap: switchOver },
+    ]);
   }
 
   /* ---------- Start up ---------- */
@@ -261,7 +292,18 @@ const App = (() => {
 
   // Offline support. It needs a web address, so it's skipped if you open the file directly.
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const ready = worker => { newVersion = worker; offerUpdate(); };
+      if (reg.waiting && navigator.serviceWorker.controller) ready(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) ready(worker);
+        });
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
   }
 
   return { openPath, toast };

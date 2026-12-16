@@ -72,11 +72,12 @@ const Sound = (() => {
     });
     strings[0].onended = () => out.disconnect();
 
-    let released = false;
+    let releaseAt = Infinity;              // a held note can still be let go early
     function release(at) {
-      if (released) return;
-      released = true;
       const r = typeof at === 'number' ? at : ctx.currentTime;
+      if (r >= releaseAt) return;
+      releaseAt = r;
+      out.gain.cancelScheduledValues(r);
       out.gain.setTargetAtTime(0, r, 0.07);
       strings.forEach(o => { try { o.stop(r + 0.5); } catch (e) { /* already stopped */ } });
     }
@@ -84,21 +85,34 @@ const Sound = (() => {
     return release;
   }
 
-  /* Play notes one after another. A `null` in the list is a silence.
+  /* Play notes one after another. A `null` is a silence, and a list inside
+     the list, like [60, 64, 67], is a chord.
      `onNote(midi)` runs as each note sounds, so keys can light up in time.
      Returns a function that stops the tune. */
   function sequence(notes, { gap = 0.6, onNote = null, onEnd = null } = {}) {
-    const timers = [];
-    let letGo = () => {};
-    notes.forEach((midi, i) => {
-      if (midi === null) return;
-      timers.push(setTimeout(() => {
-        letGo = note(midi, { hold: gap * 0.95 });
+    const timers = [], letGo = [];
+    notes.forEach((item, i) => {
+      if (item === null) return;
+      timers.push(setTimeout(() => [].concat(item).forEach(midi => {
+        letGo.push(note(midi, { hold: gap * 0.95 }));
         if (onNote) onNote(midi);
-      }, 80 + i * gap * 1000));
+      }), 80 + i * gap * 1000));
     });
     timers.push(setTimeout(() => onEnd && onEnd(), 80 + notes.length * gap * 1000));
-    return () => timers.forEach(clearTimeout);
+    return () => { timers.forEach(clearTimeout); letGo.forEach(stop => stop()); };
+  }
+
+  /* Play written music (see score.js). `bpm` counts the music's own pulse.
+     `onEvent(i)` runs as each moment sounds. Returns a function to stop it. */
+  function tune(music, bpm, { onEvent = null, onEnd = null } = {}) {
+    const second = 60 / bpm / music.pulse;                 // seconds in a quarter note
+    const letGo = [];
+    const timers = music.events.map((event, i) => setTimeout(() => {
+      event.pitches.forEach(p => letGo.push(note(p.midi, { hold: p.beats * second * 0.95, volume: 0.42 })));
+      if (onEvent) onEvent(i);
+    }, 80 + event.at * second * 1000));
+    timers.push(setTimeout(() => onEnd && onEnd(), 80 + music.beats * second * 1000));
+    return () => { timers.forEach(clearTimeout); letGo.forEach(stop => stop()); };
   }
 
   /* A short wooden tick for counting beats. `at` is an exact AudioContext time. */
@@ -129,5 +143,5 @@ const Sound = (() => {
     tryAgain: () => jingle([[64, 0], [62, 0.18], [60, 0.36]], 0.3),
   };
 
-  return { start, wake, now, isRunning, latency, note, sequence, tick, effects };
+  return { start, wake, now, isRunning, latency, note, sequence, tune, tick, effects };
 })();

@@ -4,7 +4,8 @@
 /* ---------- Note helpers, used all over the app ---------- */
 
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const noteName = midi => NOTE_NAMES[midi % 12];
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const noteName = (midi, flats) => (flats ? FLAT_NAMES : NOTE_NAMES)[midi % 12];
 const isBlack = midi => [1, 3, 6, 8, 10].includes(midi % 12);
 
 /* All the keys from one note to another, e.g. keysBetween(48, 72). */
@@ -27,9 +28,10 @@ function make(tag, props = {}, ...children) {
 /* Draw a piano inside `host`.
      from, to   first and last key (both must be white keys)
      labels     list of keys that show their letter
+     flats      true to call black keys flats instead of sharps
      fingers    which finger plays which key, e.g. { 60: 1 } puts a 1 on middle C
      onPress(midi, viaMouse) and onRelease(midi, viaMouse) */
-function createKeyboard(host, { from, to, labels = [], fingers: fingerFor = {}, onPress = () => {}, onRelease = () => {} }) {
+function createKeyboard(host, { from, to, labels = [], fingers: fingerFor = {}, flats = false, onPress = () => {}, onRelease = () => {} }) {
   const all = keysBetween(from, to);
   const whites = all.filter(m => !isBlack(m));
   const width = 100 / whites.length;                  // width of a white key, in %
@@ -40,7 +42,7 @@ function createKeyboard(host, { from, to, labels = [], fingers: fingerFor = {}, 
   for (const midi of all) {
     const black = isBlack(midi);
     const key = make('div', { class: 'key ' + (black ? 'black' : 'white'), 'data-midi': midi },
-      make('span', { class: 'key-label' }, labels.includes(midi) ? noteName(midi) : ''),
+      make('span', { class: 'key-label' }, labels.includes(midi) ? noteName(midi, flats) : ''),
       fingerFor[midi] ? make('span', { class: 'key-finger' }, String(fingerFor[midi])) : null);
     if (black) {
       // A black key sits over the line between two white keys.
@@ -108,7 +110,7 @@ function createKeyboard(host, { from, to, labels = [], fingers: fingerFor = {}, 
       keys[midi].classList.add(style);
       setTimeout(() => keys[midi].classList.remove(style), ms);
     },
-    label(list) { list.forEach(m => { if (keys[m]) keys[m].firstChild.textContent = noteName(m); }); },
+    label(list) { list.forEach(m => { if (keys[m]) keys[m].firstChild.textContent = noteName(m, flats); }); },
     destroy() {
       letGoOfEverything();
       window.removeEventListener('pointerup', up);

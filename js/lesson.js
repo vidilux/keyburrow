@@ -133,55 +133,70 @@ const Lesson = (() => {
     };
   }
 
-  /* Digby with a speech bubble holding the question. */
-  function ask(stage, step, mood = 'think') {
-    stage.append(make('div', { class: 'ask' },
-      make('div', { class: 'ask-digby', html: Digby(mood) }),
+  /* Digby with a speech bubble holding the question, and any picture that goes
+     with it. `extra` is a button to put beside the bubble. Returns the staff. */
+  function ask(stage, step, extra = null) {
+    stage.append(make('div', { class: 'ask' + (hasMusic(step) ? ' compact' : '') },
+      make('div', { class: 'ask-digby', html: Digby('think') }),
       make('div', { class: 'bubble' },
         step.again ? make('span', { class: 'again' }, 'Try again') : null,
-        make('h2', {}, step.prompt))));
-    if (step.map) stage.append(miniPiano(step.keys[0], step.keys[1], step.dot));
-    if (step.hand) stage.append(hand(step));
+        make('h2', {}, step.prompt)),
+      extra));
+    return pictures(stage, step);
   }
 
-  /* A picture of the right hand, with some fingers lit up. */
-  const hand = step => make('div', { class: 'hand', html: RightHand(step.hand, !step.hideNumbers) });
+  const hasMusic = step => !!(step.score || step.left || step.rhythm || step.note);
+  function pictures(stage, step) {
+    if (step.map) stage.append(miniPiano(step.keys[0], step.keys[1], step.dot));
+    if (step.hand && step.type !== 'learn') stage.append(hand(step));
+    if (!hasMusic(step)) return null;
+    const staff = drawStaff(step);
+    stage.append(staff.element);
+    return staff;
+  }
+
+  /* A picture of a hand, with some fingers lit up. */
+  const hand = step => make('div', { class: 'hand', html: Hand(step.hand, !step.hideNumbers, step.leftHand) });
 
   /* Put the piano on screen for this step. */
   function showPiano(step, handlers = {}) {
     const host = $('lesson-piano');
     host.hidden = false;
-    const kb = createKeyboard(host, { from: step.keys[0], to: step.keys[1], labels: step.labels, fingers: step.fingers, ...handlers });
+    const kb = createKeyboard(host, { from: step.keys[0], to: step.keys[1], labels: step.labels, fingers: step.fingers, flats: step.flats, ...handlers });
     if (step.glow) kb.mark(step.glow, 'glow');
     onCleanup(kb.destroy);
     return kb;
   }
 
-  /* A button that plays some notes, and plays them once by itself. */
-  function listenButton(text, notes, kb = null, gap = 0.6) {
+  /* A button that plays something. `start(onEnd)` begins the sound and returns
+     a way to stop it. It also plays once by itself, unless `auto` is false. */
+  function listenButton(text, start, auto = true) {
     let cancel = () => {};
     const button = make('button', { class: 'btn listen', onclick: play },
       make('span', { class: 'btn-icon', html: Icons.sound }), text);
     function play() {
       cancel();
       button.classList.add('playing');
-      cancel = Sound.sequence(notes, {
-        gap,
-        onNote: midi => kb && kb.flash(midi, 'sounding', gap * 800),
-        onEnd: () => button.classList.remove('playing'),
-      });
+      cancel = start(() => button.classList.remove('playing'));
     }
-    later(play, 350);
+    if (auto) later(play, 350);
     onCleanup(() => cancel());
     button.stopPlaying = () => { cancel(); button.classList.remove('playing'); };
     return button;
   }
+  // The two things a listen button can play: a list of keys, or written music.
+  const playKeys = (notes, gap = 0.6, kb = null) => onEnd =>
+    Sound.sequence(notes, { gap, onEnd, onNote: midi => kb && kb.flash(midi, 'sounding', gap * 800) });
+  const playMusic = (step, music, onEvent, onDone) => onEnd =>
+    Sound.tune(music, step.bpm || 92, { onEvent, onEnd() { onEnd(); onDone(); } });
 
-  /* After a question, show which keys were right. */
-  function reveal(kb, accept) {
+  /* After a question, show which keys were right. Black keys are only named
+     once the learner has met sharps and flats. */
+  const namesBlackKeys = step => step.flats !== undefined;
+  function reveal(kb, accept, step) {
     kb.unmark('glow');
     kb.mark(accept, 'right');
-    kb.label(accept.filter(m => !isBlack(m)));
+    kb.label(accept.filter(m => !isBlack(m) || namesBlackKeys(step)));
   }
 
   /* ---------- The kinds of step ---------- */
@@ -189,13 +204,18 @@ const Lesson = (() => {
   const STEPS = {
 
     learn(step, stage) {
-      const card = make('div', { class: 'learn' },
+      const card = make('div', { class: 'learn' + (hasMusic(step) ? ' compact' : '') },
         step.hand ? hand(step) : make('div', { class: 'learn-digby', html: Digby('happy') }),
         make('div', { class: 'learn-words' }, make('h2', {}, step.title), make('p', {}, step.text)));
       stage.append(card);
-      if (step.map) stage.append(miniPiano(step.keys[0], step.keys[1], step.dot));
+      const staff = pictures(stage, step);
       const kb = step.keys ? showPiano(step) : null;
-      if (step.play) card.lastChild.append(listenButton('Hear it again', step.play, kb));
+      const sound = step.play ? playKeys(step.play, 0.6, kb) :
+        staff ? playMusic(step, staff.music, i => {
+          staff.now(i);
+          if (kb) staff.music.events[i].midis.forEach(m => kb.flash(m, 'sounding', 350));
+        }, () => staff.clear()) : null;
+      if (sound) (staff ? card : card.lastChild).append(listenButton('Hear it again', sound));
       setBar({ text: kb ? 'Try the keys if you like.' : '', button: 'Continue', onTap: () => {
         run.queue.shift();
         run.done += 1;
@@ -207,7 +227,7 @@ const Lesson = (() => {
       ask(stage, step);
       const found = new Set();           // for "tap them all"
       const held = new Set();            // for "press together"
-      const listen = step.listen ? listenButton('Play it again', [].concat(step.listen), null, 0.8) : null;
+      const listen = step.listen ? listenButton('Play it again', playKeys([].concat(step.listen), 0.8)) : null;
       if (listen) stage.append(listen);
 
       const kb = showPiano(step, {
@@ -217,9 +237,10 @@ const Lesson = (() => {
 
           if (!step.accept.includes(midi)) {
             kb.flash(midi, 'wrong', 1200);
-            if (!isBlack(midi)) kb.label([midi]);      // say which key that was
-            reveal(kb, step.accept);
-            return answer(step, false);
+            if (!isBlack(midi) || namesBlackKeys(step)) kb.label([midi]);      // say which key that was
+            reveal(kb, step.accept, step);
+            const octaves = step.note && step.accept.length === 1 && midi % 12 === step.accept[0] % 12;
+            return answer(step, false, octaves ? `Right letter, but you need the one ${midi > step.accept[0] ? 'lower down' : 'higher up'}. Use middle C to find your place.` : '');
           }
           if (step.together) {
             held.add(midi);
@@ -230,8 +251,7 @@ const Lesson = (() => {
             const left = step.accept.length - found.size;
             if (left) return setBar({ text: `${found.size} found, ${left} to go.` });
           }
-          if (step.all || step.together || step.accept.length === 1) reveal(kb, step.accept);
-          else reveal(kb, [midi]);
+          reveal(kb, step.all || step.together ? step.accept : [midi], step);
           answer(step, true);
         },
         onRelease(midi, viaMouse) {
@@ -246,7 +266,7 @@ const Lesson = (() => {
       ask(stage, step);
       let kb = null;
       if (step.keys) kb = showPiano(step);
-      const listen = step.play ? listenButton('Play it again', step.play) : null;
+      const listen = step.play ? listenButton('Play it again', playKeys(step.play, step.gap)) : null;
       if (listen) stage.append(listen);
 
       const order = step.fixed ? step.options : [...step.options].sort(() => Math.random() - 0.5);
@@ -254,7 +274,8 @@ const Lesson = (() => {
       stage.append(make('div', { class: 'options' }, ...buttons));
 
       function choose(option) {
-        if (step.answered) return;
+        // The second half of a double tap must not pick an answer.
+        if (step.answered || Date.now() - shownAt < 400) return;
         if (listen) listen.stopPlaying();
         const right = option === step.answer;
         buttons[order.indexOf(option)].classList.add(right ? 'right' : 'wrong');
@@ -262,80 +283,158 @@ const Lesson = (() => {
           if (order[i] === step.answer) b.classList.add('right');
           b.disabled = true;
         });
-        if (kb && step.glow) kb.label(step.glow.filter(m => !isBlack(m)));
+        if (kb && step.glow) kb.label(step.glow.filter(m => !isBlack(m) || namesBlackKeys(step)));
         answer(step, right);
       }
     },
 
-    /* One slip is forgiven. After a slip the right key lights up to help. */
+    /* Play notes or chords in order, at your own speed. The music is either
+       `notes` (shown as letters) or `score` (shown on a staff). About one slip
+       in ten is forgiven. After a slip the right key lights up to help.
+       If the step has `bass`, its chords can be played in any octave and any
+       order, but a key listed in `bass` must be the lowest. */
     melody(step, stage) {
-      ask(stage, step);
-      let at = 0, slips = 0;
-      // Each note shows its letter, or which finger to use if the step asks for that.
-      const chipText = m => step.byFinger ? RIGHT_HAND[m] : isBlack(m) ? '♪' : noteName(m);
-      const chips = step.notes.map(m => make('span', { class: 'chip' + (step.byFinger ? ' finger' : '') }, String(chipText(m))));
-      stage.append(make('div', { class: 'chips' }, ...chips));
-      const listen = listenButton('Hear the tune', step.notes, null, 0.5);
-      stage.append(listen);
+      const written = hasMusic(step) ? readMusic(step) : null;
+      const groups = written ? written.events.map(e => e.midis) : step.notes.map(n => [].concat(n));
+      const allowed = Math.max(1, Math.floor(groups.length / 10));
+      const listen = listenButton(written ? 'Hear it' : 'Hear the tune',
+        written ? playMusic(step, written, i => staff.look(i), () => staff.now(at)) : playKeys(step.notes, step.gap || 0.5), !step.hide);
+      const staff = ask(stage, step, written ? listen : null);
 
+      // Without a staff, each note shows its letter, its finger, or a chord name.
+      let chips = [];
+      if (!written) {
+        if (!step.hide || step.chips) {
+          const text = (g, i) => step.chips ? step.chips[i] : step.byFinger ? RIGHT_HAND[g[0]] :
+            isBlack(g[0]) && !namesBlackKeys(step) ? '♪' : noteName(g[0], step.flats);
+          chips = groups.map((g, i) => make('span', { class: 'chip' + (step.byFinger ? ' finger' : '') }, String(text(g, i))));
+          stage.append(make('div', { class: 'chips' }, ...chips));
+        }
+        stage.append(listen);
+      }
+
+      let at = 0, slips = 0, wrongBottom = false;
+      const down = new Map();            // keys held right now, each with the press it came from
       const kb = showPiano(step, {
         onPress(midi) {
           if (step.answered) return;
           listen.stopPlaying();
-          if (midi !== step.notes[at]) {
+          if (staff) staff.now(at);      // the demo may have turned the page
+          const want = groups[at];
+          const letter = m => m % 12;    // the same for a note in every octave
+          if (step.bass ? !want.map(letter).includes(letter(midi)) : !want.includes(midi)) {
             slips += 1;
             kb.flash(midi, 'wrong');
-            kb.mark([step.notes[at]], 'glow');
-            setBar({ text: 'Oops! The glowing key comes next.' });
+            kb.mark(want, 'glow');
+            setBar({ text: want.length > 1 ? 'Oops! Play the glowing keys together.' : 'Oops! The glowing key comes next.' });
             return;
           }
           kb.flash(midi, 'right', 300);
-          setBar();                     // clear any "Oops" message
-          chips[at].classList.add('played');
-          at += 1;
-          showNext();
-          if (at === step.notes.length) {
-            const right = slips <= 1;
-            answer(step, right, right ? 'You played the whole tune.' : `You got to the end with ${slips} slips. One is fine.`);
-          }
+          down.set(midi, {});
+          check();
+        },
+        onRelease(midi, viaMouse) {
+          const press = down.get(midi);  // a mouse click counts as held for 2 seconds
+          const letGo = () => {
+            if (down.get(midi) === press) down.delete(midi);
+            if (wrongBottom && !step.answered) check(true);      // lifting the low key can put it right
+          };
+          if (viaMouse) later(letGo, 2000); else letGo();
         },
       });
+
+      // Is the chord or note we're waiting for complete? lifting is true when
+      // a key went up, so an unfinished chord keeps its hint on screen.
+      function check(lifting = false) {
+        const want = groups[at], letter = m => m % 12;
+        // A key still held from the last chord counts, so fingers can stay put.
+        const held = [...down.keys()].sort((a, b) => a - b);
+        const got = step.bass ? held.filter(m => want.map(letter).includes(letter(m))) : held;
+        if (!want.every(m => (step.bass ? got.map(letter).includes(letter(m)) : got.includes(m)))) {
+          if (!lifting) setBar({ text: 'Hold that and add the rest.' });
+          return;
+        }
+        if (step.bass && step.bass[at] !== null && letter(got[0]) !== letter(step.bass[at])) {
+          wrongBottom = true;
+          return setBar({ text: `Those are the right notes. Now play them with ${noteName(step.bass[at], step.flats)} at the bottom.` });
+        }
+        wrongBottom = false;
+        setBar();                      // clear any message
+        if (chips[at]) chips[at].classList.add('played');
+        if (staff) staff.color(at, 'done');
+        at += 1;
+        showNext();
+        if (at === groups.length) {
+          const right = slips <= allowed;
+          answer(step, right, right ? (groups.length > 1 ? 'You played it all the way through.' : step.praise || '') :
+            `You got to the end with ${slips} slips. Up to ${allowed} is fine.`);
+        }
+      }
 
       function showNext() {
         kb.unmark('glow');
         chips.forEach((c, i) => c.classList.toggle('next', i === at));
-        if (step.guided && at < step.notes.length) kb.mark([step.notes[at]], 'glow');
+        if (staff) staff.now(at);
+        if (step.guided && groups[at]) kb.mark(groups[at], 'glow');
       }
       showNext();
     },
 
+    /* Anything played in time with a ticking beat:
+         beats    tap on every tick
+         rhythm   tap a written rhythm
+         score    play written music, right keys at the right moment */
     beat(step, stage) {
-      ask(stage, step);
-      const dots = Array.from({ length: step.beats }, () => make('span', { class: 'beat-dot' }));
-      const count = make('div', { class: 'count', 'aria-live': 'polite' }, 'Ready?');
-      stage.append(count, make('div', { class: 'beats' }, ...dots));
+      const music = hasMusic(step) ? readMusic(step) : null;
+      const pitched = !!(step.score || step.left);
+      const listen = music ? listenButton('Hear it', playMusic(step, music, i => staff.look(i), () => staff.clear()), false) : null;
+      const staff = ask(stage, step, listen);
+      const count = make('div', { class: 'count' + (music ? ' small' : '') }, 'Ready?');
+      const dots = music ? [] : Array.from({ length: step.beats }, () => make('span', { class: 'beat-dot' }));
+      (music ? stage.querySelector('.ask') : stage).append(count);
+      if (dots.length) stage.append(make('div', { class: 'beats' }, ...dots));
 
+      // Work everything out in ticks. `gap` is the seconds between ticks.
       const gap = 60 / step.bpm;
-      let beatTimes = null;        // null until you press Start
-      let taps = [];
-      let kb = null, wrongKey = false;
+      const pulse = music ? music.pulse : 1;
+      const perBar = music ? music.bar / pulse : 4;
+      let countIn = perBar;
+      while (countIn < 3) countIn += perBar;
+      // A pickup comes just before beat one, so count most of another bar first.
+      if (music && music.pickup) countIn += perBar - music.pickup / pulse;
+      const length = music ? music.beats / pulse : step.beats;
+      const moments = music ? music.events.map(e => ({ tick: e.at / pulse, midis: pitched ? e.midis : null }))
+                            : dots.map((_, i) => ({ tick: i, midis: null }));
+
+      let targets = null;          // when each moment should be played. null until you press Start
+      let taps = [], kb = null, wrongKey = false;
 
       // Runs for every tap, from a piano key or from the big pad.
-      function onTap() {
-        if (!beatTimes || step.answered) return;
+      function onTap(midi = null) {
+        if (!targets || step.answered) return;
         const t = Sound.now() - Sound.latency();
-        if (t < beatTimes[0] - gap * 0.4) return;        // still counting in
-        taps.push(t);
-        const near = nearest(beatTimes, t);
-        if (Math.abs(beatTimes[near] - t) < 0.2) dots[near].classList.add('hit');
+        if (t < targets[0].t - gap * 0.4) return;        // still counting in
+        taps.push({ t, midi, until: Infinity });
+        const i = targets.findIndex(x => Math.abs(x.t - t) < Math.min(0.2, gap * 0.4) && (!x.midis || x.midis.includes(midi)));
+        if (i >= 0) paint(i, true);
+        else if (pitched) kb.flash(midi, 'wrong', 250);
+      }
+      function paint(i, good) {
+        if (staff) staff.color(i, good ? 'done' : 'missed');
+        else { dots[i].classList.toggle('hit', good); dots[i].classList.toggle('miss', !good); }
       }
 
       if (step.keys) {
         kb = showPiano(step, { onPress(midi) {
           if (step.answered) return;
+          if (listen) listen.stopPlaying();
+          if (pitched) return onTap(midi);
           if (step.accept.includes(midi)) return onTap();
           kb.flash(midi, 'wrong');
           wrongKey = true;
+        }, onRelease(midi) {
+          const tap = taps.filter(x => x.midi === midi).pop();
+          if (tap) tap.until = Sound.now() - Sound.latency();
         } });
       } else {
         const host = $('lesson-piano');
@@ -353,9 +452,11 @@ const Lesson = (() => {
       }
 
       const invite = text => setBar({ text, button: 'Start', onTap: begin });
-      invite('You’ll hear four ticks to count you in. Then tap on every tick.');
+      invite(`${music && music.pickup ? 'You’ll hear a count-in. The first notes come just before beat one, so' : `You’ll hear ${countIn} ticks to count you in. Then`} ${pitched ? 'play along in time.' : music ? 'tap the rhythm you see.' : 'tap on every tick.'}`);
 
       async function begin() {
+        if (listen) listen.stopPlaying();
+        if (staff) staff.clear();
         setBar({ text: 'Listen for the count…' });
         // Wait for the sound to wake up, but not forever.
         await Promise.race([Sound.wake(), new Promise(done => setTimeout(done, 1000))]);
@@ -363,17 +464,20 @@ const Lesson = (() => {
         if (!Sound.isRunning()) return invite('The sound is paused. Tap Start to try again.');
         if ($('sheet').open) return invite('Ready when you are.');
         const first = Sound.now() + 0.5;
-        const ticks = Array.from({ length: 4 + step.beats }, (_, i) => Sound.tick(first + i * gap, i % 4 === 0));
-        beatTimes = dots.map((_, i) => first + (4 + i) * gap);
+        const ticks = Array.from({ length: Math.ceil(countIn + length - 0.001) }, (_, i) => Sound.tick(first + i * gap, i % perBar === 0));
+        targets = moments.map(m => ({ t: first + (countIn + m.tick) * gap, midis: m.midis }));
         taps = [];
         wrongKey = false;
 
         const timer = setInterval(() => {
-          const beat = Math.floor((Sound.now() - Sound.latency() - first) / gap);   // 0-3 is the count-in
-          if (beat >= 0 && beat < 4) count.textContent = beat + 1;
-          else if (beat >= 4) count.textContent = 'Tap!';
-          dots.forEach((d, i) => d.classList.toggle('now', i === beat - 4));
-          if (beat >= 4 + step.beats) { stopTicking(); judge(); }
+          const now = Sound.now() - Sound.latency();
+          const tick = Math.floor((now - first) / gap);   // the count-in comes first
+          if (tick >= 0 && tick < countIn) count.textContent = tick % perBar + 1;
+          else if (tick >= countIn) count.textContent = pitched ? 'Play!' : 'Tap!';
+          const at = targets.filter(x => x.t <= now + 0.02).length - 1;
+          if (staff) { if (at >= 0) staff.now(at); }
+          else dots.forEach((d, i) => d.classList.toggle('now', i === at));
+          if (now >= first + (countIn + length) * gap) { stopTicking(); judge(); }
         }, 25);
         function stopTicking() {
           clearInterval(timer);
@@ -385,9 +489,10 @@ const Lesson = (() => {
         function interrupted() { if (document.hidden) restart(); }
         function restart() {
           stopTicking();
-          beatTimes = null;
+          targets = null;
           count.textContent = 'Ready?';
           dots.forEach(d => d.classList.remove('now', 'hit'));
+          if (staff) staff.clear();
           invite('Let’s take that from the top.');
         }
         document.addEventListener('visibilitychange', interrupted);
@@ -396,40 +501,57 @@ const Lesson = (() => {
       }
 
       function judge() {
-        const result = judgeBeat(beatTimes, taps);
-        count.textContent = `${result.hits.filter(Boolean).length} of ${step.beats}`;
-        dots.forEach((d, i) => { d.classList.remove('now'); d.classList.toggle('hit', result.hits[i]); d.classList.toggle('miss', !result.hits[i]); });
-        if (kb) reveal(kb, step.accept);
-        answer(step, result.passed, result.passed ? 'You kept a steady beat.' :
+        const result = judgeTiming(targets, taps);
+        if (staff) staff.clear();
+        result.hits.forEach((hit, i) => paint(i, hit));
+        if (staff && result.hits.includes(false)) staff.look(result.hits.indexOf(false));   // turn to the first miss
+        count.textContent = `${result.hits.filter(Boolean).length} of ${targets.length}`;
+        dots.forEach(d => d.classList.remove('now'));
+        if (kb && !pitched) reveal(kb, step.accept, step);
+        answer(step, result.passed, result.passed ? (pitched ? 'Right notes, right time.' : 'You kept good time.') :
           !taps.length && wrongKey ? 'That was a different key. The right one is lit up now.' :
-          !taps.length ? 'Tap once on every tick after the count.' :
-          taps.length > step.beats + 2 ? 'Tap just once for each tick.' : 'Try to land right on the ticks. Counting out loud helps.');
+          !taps.length ? (pitched ? 'Start playing right after the count.' : 'Start tapping right after the count.') :
+          result.extras > 2 && taps.length > result.notes + 2 ? 'There were some extra taps. Play each note just once.' :
+          pitched ? 'Aim for the right keys first, and let the ticks carry you.' : 'Try to land right on time. Counting out loud helps.');
       }
     },
   };
 
-  /* ---------- Judging rhythm ---------- */
+  /* ---------- Judging timing ---------- */
 
-  const nearest = (beats, t) => beats.reduce((best, b, i) => Math.abs(b - t) < Math.abs(beats[best] - t) ? i : best, 0);
+  /* Compare taps with targets. Times are in seconds. A target with `midis`
+     needs those exact keys. Someone who plays steadily but always a touch
+     late (slow speakers, for instance) is still keeping time, so first we
+     work out that usual lateness and take it away. In a chord, a key still
+     held from the chord before counts too. `until` is when a key was let go. */
+  function judgeTiming(targets, taps) {
+    const wanted = targets.flatMap((x, i) => (x.midis || [null]).map(midi => ({ t: x.t, midi, i })));
+    const gaps = targets.slice(1).map((x, i) => x.t - targets[i].t);
+    const reach = Math.min(0.16, 0.45 * Math.min(1, ...gaps));      // how far off still counts
 
-  /* Compare taps with beats (all in seconds). Someone who taps steadily but
-     always a touch late (slow speakers, for instance) is still keeping time,
-     so first we work out that usual lateness and take it away. */
-  function judgeBeat(beats, taps) {
-    const offsets = taps.map(t => t - beats[nearest(beats, t)]).sort((a, b) => a - b);
+    const offsets = taps.map(tap => {
+      const same = wanted.filter(w => w.midi === tap.midi).map(w => tap.t - w.t);
+      return same.sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+    }).filter(o => o !== undefined && Math.abs(o) < 0.4).sort((a, b) => a - b);
     const middle = offsets.length ? offsets[Math.floor(offsets.length / 2)] : 0;
     const late = Math.max(-0.1, Math.min(0.22, middle));
 
-    const unused = taps.map(t => t - late);
-    const hits = beats.map(b => {
-      const i = unused.findIndex(t => Math.abs(t - b) <= 0.15);
-      if (i < 0) return false;
-      unused.splice(i, 1);
-      return true;
-    });
-    const enough = hits.filter(Boolean).length >= Math.ceil(beats.length * 0.75);
-    return { hits, extras: unused.length, passed: enough && unused.length <= 2 };
+    const unused = taps.map(tap => ({ ...tap, t: tap.t - late }));
+    const hits = targets.map(() => true), struck = new Set();
+    const missing = [];
+    for (const w of wanted) {
+      const i = unused.findIndex(tap => tap.midi === w.midi && Math.abs(tap.t - w.t) <= reach);
+      if (i < 0) missing.push(w);
+      else { unused.splice(i, 1); struck.add(w.i); }
+    }
+    for (const w of missing) {
+      const held = w.midi !== null && taps.some(tap => tap.midi === w.midi && tap.t < w.t && tap.until > w.t);
+      if (!held || !struck.has(w.i)) hits[w.i] = false;
+    }
+    // Three quarters must be right. Short ones always allow one miss.
+    const enough = hits.filter(Boolean).length >= Math.min(Math.ceil(targets.length * 0.75), Math.max(2, targets.length - 1));
+    return { hits, extras: unused.length, notes: wanted.length, passed: enough && unused.length <= Math.max(2, Math.floor(wanted.length / 4)) };
   }
 
-  return { start, stop, judgeBeat, PASS_MARK };
+  return { start, stop, judgeTiming, PASS_MARK };
 })();

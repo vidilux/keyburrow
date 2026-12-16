@@ -4,7 +4,7 @@ Bite-sized piano lessons for iPad, taught by Digby the badger. It is plain HTML,
 
 ## Try it on your laptop
 
-Double-click `index.html`. Everything works except offline mode and installing, which need a web address. With a mouse, "press both keys" questions accept two clicks within 2 seconds.
+Double-click `index.html`. Everything works except offline mode and installing, which need a web address. With a mouse, chords accept separate clicks within 2 seconds. Questions that need chords in time, from Unit 7 on, really need a touch screen.
 
 ## Put it online with GitHub Pages (free)
 
@@ -30,7 +30,9 @@ Install it before you start playing. The Home Screen app and Safari keep separat
 
 ## Update it later
 
-In your repository choose **Add file > Upload files**, drag in the changed files the same way, and commit. The iPad picks up the new version the next time you open the app online. Your progress is kept.
+In your repository choose **Add file > Upload files**, drag in everything from this folder again, and commit. Files with the same names are replaced. Open the app online and it fetches the new version in the background, then switches to it on the start screen or asks you on the path. Your progress is kept.
+
+If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js` (for example from `keyburrow-2` to `keyburrow-3`). Without that, iPads keep using the copy they saved.
 
 ## What each file does
 
@@ -42,7 +44,12 @@ In your repository choose **Add file > Upload files**, drag in the changed files
 | `js/store.js` | Saved progress, XP, daily goal and streak rules |
 | `js/keyboard.js` | The multi-touch piano |
 | `js/mascot.js` | Drawings of Digby and the icons |
-| `js/curriculum.js` | **Units and lessons. Edit this to change what is taught** |
+| `js/score.js` | Reads typed-out music such as `E4:q D4 C4:h` and draws it on a staff |
+| `js/curriculum.js` | **Units 1 and 2**, and a guide to every kind of exercise |
+| `js/builders.js` | Short helpers for writing lessons: scales, chords, songs, quizzes |
+| `js/units-3-to-10.js` | **Units 3 to 10** |
+| `js/units-11-to-17.js` | **Units 11 to 17**, intermediate and advanced |
+| `js/units.js` | The order of the units, the five starting levels and what is unlocked |
 | `js/lesson.js` | Runs a lesson, with one function per exercise type |
 | `js/celebrate.js` | Flying notes and sparks |
 | `js/path.js` | The scrolling burrow |

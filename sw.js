@@ -1,29 +1,31 @@
 /* sw.js — the service worker. The browser runs it in the background, between
-   the app and the internet.
+   the app and the internet. It saves every file, so the app opens instantly
+   and works offline.
 
-   Online:  fetch the newest file and keep a copy, so updates just appear.
-   Offline: use the saved copy.
+   IMPORTANT: after changing any file, raise the number in CACHE. That is how
+   iPads notice there's a new version. If you add a file, add it to FILES too. */
 
-   If you add a new file to the app, add it to FILES too. */
-
-const CACHE = 'keyburrow-1';
+const CACHE = 'keyburrow-2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/audio.js', 'js/store.js', 'js/keyboard.js', 'js/mascot.js', 'js/curriculum.js',
-  'js/lesson.js', 'js/celebrate.js', 'js/path.js', 'js/app.js',
+  'js/audio.js', 'js/store.js', 'js/keyboard.js', 'js/mascot.js', 'js/score.js', 'js/curriculum.js', 'js/builders.js',
+  'js/units-3-to-10.js', 'js/units-11-to-17.js', 'js/units.js', 'js/lesson.js', 'js/celebrate.js', 'js/path.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
-const PATIENCE = 3000;   // on slow wifi, use the saved copy after 3 seconds
 
-// First visit: save every file.
+// A new version: download all of it before anything changes. If one file
+// fails, none are used, so old and new files never get mixed up.
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 
-// Take over straight away, and delete this app's older caches.
+// app.js sends this when it's a good moment to switch to the new version.
+self.addEventListener('message', event => {
+  if (event.data === 'switch') self.skipWaiting();
+});
+
+// Take over, and delete this app's older copies.
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
@@ -31,24 +33,11 @@ self.addEventListener('activate', event => {
       .then(() => self.clients.claim()));
 });
 
+// Answer from the saved copy. Anything not saved comes from the internet.
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-
-  const fromWeb = fetch(request.url, { cache: 'no-cache' }).then(async response => {
-    if (response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(request.url, response.clone());
-    }
-    return response;
-  });
-  event.waitUntil(fromWeb.catch(() => {}));   // finish saving even if we answered from the cache
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const saved = await cache.match(request.url, { ignoreSearch: true });
-    if (!saved) return fromWeb;
-    const tooSlow = new Promise(done => setTimeout(() => done(saved), PATIENCE));
-    return Promise.race([fromWeb.then(r => (r.ok ? r : saved)).catch(() => saved), tooSlow]);
-  })());
+  event.respondWith(caches.open(CACHE)
+    .then(cache => cache.match(request.url, { ignoreSearch: true }))
+    .then(saved => saved || fetch(request)));
 });

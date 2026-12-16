@@ -15,6 +15,7 @@ const Store = (() => {
 
   // What a brand new player starts with.
   const fresh = () => ({
+    level: null,         // which starting level was picked, e.g. 'tunnel' (see units.js)
     goal: null,          // 'casual', 'regular' or 'serious'
     xp: 0,               // all-time XP
     days: {},            // '2026-01-31': { xp: 25, frozen: false }
@@ -164,6 +165,8 @@ const Store = (() => {
 
   return {
     GOALS, MAX_FREEZES, checkStreak, finishLesson, recordAnswer, goalXp, week,
+    get level() { return data.level; },
+    setLevel(id) { data.level = id; return save(); },
     get goal() { return data.goal; },
     setGoal(name) { data.goal = name; return save(); },
     get xp() { return data.xp; },

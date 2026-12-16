@@ -1,4 +1,6 @@
-/* curriculum.js — what gets taught, in order. Edit this file to change lessons.
+/* curriculum.js — Units 1 and 2, and a guide to the kinds of step.
+   Later units are in units-3-to-10.js and units-11-to-17.js, and units.js puts
+   them all in order.
 
    Each unit has lessons. Each lesson has a build() function that returns its
    list of steps. build() runs fresh every time, so replays can vary.
@@ -8,8 +10,8 @@
      learn   Digby explains something.        { title, text, keys, glow, labels, play }
      tap     Press the right key(s).          { prompt, keys, accept, all?, together?, listen? }
      choice  Pick an answer.                  { prompt, options, answer, play?, keys?, glow? }
-     melody  Play a short tune.               { prompt, keys, notes, guided? }
-     beat    Tap along with a steady beat.    { prompt, bpm, beats, keys?, accept? }
+     melody  Play notes at your own speed.    { prompt, keys, notes or score, guided? }
+     beat    Play in time with a ticking beat. { prompt, bpm, beats or rhythm or score, keys?, accept? }
 
    Shared settings:
      keys    [first, last] key on screen (both must be white keys)
@@ -19,7 +21,11 @@
      skill   which skill this tests (saved for the Practice button)
      why     the explanation shown after a wrong answer
      map     true shows where these keys sit on a full-size piano
-     hand    draws a right hand with these fingers lit, e.g. [1, 5]
+     hand    draws a hand with these fingers lit, e.g. [1, 5]. leftHand: true for the left
+     score   written music to show on a staff (score.js explains how to type it)
+     left    the left hand's music, on a second staff
+     note    one written note
+     flats   true or false: call black keys flats or sharps
      fingers puts finger numbers on the keys, e.g. RIGHT_HAND
      byFinger  in a melody, show finger numbers instead of letters
      remake  for random listening questions: makes a new one after a mistake */
@@ -375,32 +381,3 @@ const unit2Lessons = [
     ],
   },
 ];
-
-/* ---------- The whole path ----------
-   Units without a build() in their lessons are planned but not made yet.
-   They show on the path as chambers still to be dug. */
-
-const planned = (unit, titles) => [...titles, 'Checkpoint'].map((title, i) =>
-  ({ id: `u${unit}-p${i + 1}`, title, checkpoint: title === 'Checkpoint' }));
-
-const UNITS = [
-  { id: 'u1', title: 'The keyboard', color: '#7a4839', lessons: unit1Lessons },
-  { id: 'u2', title: 'Right hand, C to G', color: '#6f3f43', lessons: unit2Lessons },
-  { id: 'u3', title: 'Reading the treble clef', color: '#613a4e', lessons: planned(3, ['The staff', 'Line notes', 'Space notes', 'Read and play']) },
-  { id: 'u4', title: 'Rhythm', color: '#523859', lessons: planned(4, ['Quarter notes', 'Half notes', 'Whole notes', 'Counting in four']) },
-  { id: 'u5', title: 'First songs', color: '#443762', lessons: planned(5, ['Mary Had a Little Lamb', 'Ode to Joy', 'Au Clair de la Lune', 'Twinkle, Twinkle']) },
-  { id: 'u6', title: 'Left hand and bass clef', color: '#383a69', lessons: planned(6, ['Left-hand position', 'Bass clef lines', 'Bass clef spaces', 'Low notes']) },
-  { id: 'u7', title: 'Both hands together', color: '#2f406b', lessons: planned(7, ['Taking turns', 'Holding a note', 'Hands together', 'Two-hand song']) },
-  { id: 'u8', title: 'Major scales', color: '#284767', lessons: planned(8, ['C major', 'Thumb under', 'G major', 'F major']) },
-  { id: 'u9', title: 'Chords', color: '#234d61', lessons: planned(9, ['C chord', 'F and G chords', 'Changing chords', 'Accompany a song']) },
-  { id: 'u10', title: 'Sharps, flats and minor', color: '#215158', lessons: planned(10, ['Sharps', 'Flats', 'A minor', 'D and E minor']) },
-];
-
-const isBuilt = lesson => typeof lesson.build === 'function';
-const ALL_LESSONS = UNITS.flatMap(u => u.lessons);
-
-/* A lesson is open once the one before it is done. */
-function isUnlocked(lesson) {
-  const i = ALL_LESSONS.indexOf(lesson);
-  return i === 0 || Store.isDone(ALL_LESSONS[i - 1].id);
-}

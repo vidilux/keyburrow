@@ -95,7 +95,7 @@ svg { display: block; width: 100%; }
 
 .layer { position: relative; background: var(--soil); }
 .layer-art { position: absolute; inset: 0; }
-.layer-art svg { width: 100%; height: 100%; }
+.layer-art svg { width: 100%; height: 100%; overflow: visible; }
 .pebbles { fill: rgb(255 255 255 / .07); }
 .tunnel-edge, .tunnel, .tunnel-lit { fill: none; stroke-linecap: round; }
 .tunnel-edge { stroke: rgb(0 0 0 / .22); stroke-width: 88; stroke-linecap: butt; }
@@ -105,6 +105,8 @@ svg { display: block; width: 100%; }
 .layer-title { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 12px 30px; border-radius: 22px; background: var(--soil); text-align: center; box-shadow: 0 0 0 5px #33222f; }
 .layer-title h2 { font-size: 24px; }
 .layer-title p { font-size: 16px; opacity: .85; }
+
+.section-sign { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: max-content; padding: 5px 26px; border-radius: 12px; background: var(--lamp); color: var(--ink); font-weight: 800; font-size: 21px; }
 
 .chamber {
   position: absolute; width: 102px; height: 102px; margin: -51px 0 0 -51px;
@@ -167,10 +169,35 @@ svg { display: block; width: 100%; }
 .option.wrong::after { content: " ✕"; }
 
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.chip { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 17px; background: var(--night-2); color: var(--soft); font-weight: 800; font-size: 25px; transition: .15s; }
-.chip.finger { border-radius: 50%; }
+.chip { min-width: 56px; padding: 0 12px; height: 56px; display: grid; place-items: center; border-radius: 17px; background: var(--night-2); color: var(--soft); font-weight: 800; font-size: 25px; transition: .15s; }
+.chip.finger { width: 56px; border-radius: 50%; }
 .chip.next { box-shadow: inset 0 0 0 4px var(--lamp); color: var(--text); }
 .chip.played { background: var(--right); color: var(--ink); }
+
+/* Written music sits on paper, so the notes are easy to read. */
+.staff { max-width: 100%; padding: 4px 14px; border-radius: 20px; background: #fffaf2; color: var(--ink); }
+/* If space is short, the music shrinks to fit and everything else keeps its size. */
+.staff { flex: 0 1 auto; min-height: 84px; display: flex; flex-direction: column; align-items: center; }
+.staff svg { flex: 0 1 auto; min-height: 0; max-width: 100%; }
+.staff p { text-align: center; font-size: 14px; line-height: 1; padding-bottom: 6px; color: #6d6077; }
+.staff .line { stroke: #8d8394; stroke-width: 1.4; }
+.staff .time { font: 800 27px Georgia, "Times New Roman", serif; text-anchor: middle; fill: currentColor; }
+.staff .letter { font-size: 16px; font-weight: 800; text-anchor: middle; fill: #7a4b12; }
+.note.now { color: #c2410c; }
+.note.done { color: #0f8a78; }
+.note.missed { color: #c22f45; opacity: .75; }
+.ask, .learn, .options, .chips, .count, .beats, .hand, .mini-piano, #lesson-stage > .btn { flex: none; }
+.ask.compact, .learn.compact { max-width: 1040px; }
+.ask.compact .ask-digby { width: clamp(54px, 9vh, 90px); }
+.ask.compact .bubble { padding: 10px 20px; }
+.ask.compact .bubble h2 { font-size: clamp(20px, 2.7vh, 26px); }
+.ask.compact .btn.listen { flex: none; min-height: 52px; padding: 8px 20px 8px 14px; }
+.learn.compact .learn-digby { width: clamp(70px, 12vh, 120px); }
+.learn.compact h2 { font-size: clamp(23px, 3.2vh, 30px); }
+.learn.compact p { font-size: clamp(17px, 2.2vh, 20px); max-width: 40em; }
+.learn.compact .learn-words { gap: 6px; }
+.learn.compact .btn.listen { flex: none; min-height: 52px; padding: 8px 20px 8px 14px; }
+.count.small { font-size: 26px; min-width: 92px; }
 
 .count { font-weight: 800; font-size: clamp(38px, 7vh, 62px); line-height: 1; color: var(--lamp); font-variant-numeric: tabular-nums; }
 .beats { display: flex; gap: clamp(9px, 1.8vw, 18px); }
@@ -251,6 +278,7 @@ dialog p { color: var(--soft); }
 .sheet-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
 
 .goal-options { display: grid; gap: 10px; margin-top: 16px; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 28px; }
 .goal-option { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 13px 22px; border-radius: 20px; background: var(--night); text-align: left; box-shadow: inset 0 0 0 3px transparent; }
 .goal-option b { font-weight: 800; font-size: 21px; }
 .goal-option span { color: var(--soft); font-size: 17px; grid-column: 1; }
