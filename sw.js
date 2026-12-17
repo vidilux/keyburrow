@@ -5,11 +5,11 @@
    IMPORTANT: after changing any file, raise the number in CACHE. That is how
    iPads notice there's a new version. If you add a file, add it to FILES too. */
 
-const CACHE = 'keyburrow-4';
+const CACHE = 'keyburrow-5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/audio.js', 'js/store.js', 'js/keyboard.js', 'js/mascot.js', 'js/score.js', 'js/curriculum.js', 'js/builders.js',
-  'js/units-3-to-10.js', 'js/units-11-to-17.js', 'js/units.js', 'js/lesson.js', 'js/celebrate.js', 'js/path.js', 'js/app.js',
+  'js/units-3-to-10.js', 'js/units-11-to-17.js', 'js/sheet-1-to-6.js', 'js/sheet-7-to-12.js', 'js/units.js', 'js/lesson.js', 'js/celebrate.js', 'js/path.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

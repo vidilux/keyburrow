@@ -103,15 +103,20 @@ const Sound = (() => {
   }
 
   /* Play written music (see score.js). `bpm` counts the music's own pulse.
-     `onEvent(i)` runs as each moment sounds. Returns a function to stop it. */
+     score.js has already worked out how loud, how short and how decorated each
+     note is. `onEvent(i)` runs as each moment sounds. Returns a function to stop it. */
   function tune(music, bpm, { onEvent = null, onEnd = null } = {}) {
     const second = 60 / bpm / music.pulse;                 // seconds in a quarter note
     const letGo = [];
     const timers = music.events.map((event, i) => setTimeout(() => {
-      event.pitches.forEach(p => letGo.push(note(p.midi, { hold: p.beats * second * 0.95, volume: 0.42 })));
+      const beat = second * event.stretch;                 // longer when the music slows down
+      event.pitches.forEach(p => {
+        letGo.push(note(p.midi, { when: (p.delay || 0) * beat, hold: p.hold * beat, volume: p.volume }));
+        (p.extras || []).forEach(([midi, when, length]) => letGo.push(note(midi, { when: when * beat, hold: length * beat, volume: p.volume })));
+      });
       if (onEvent) onEvent(i);
-    }, 80 + event.at * second * 1000));
-    timers.push(setTimeout(() => onEnd && onEnd(), 80 + music.beats * second * 1000));
+    }, 80 + event.playAt * second * 1000));
+    timers.push(setTimeout(() => onEnd && onEnd(), 80 + music.playBeats * second * 1000));
     return () => { timers.forEach(clearTimeout); letGo.forEach(stop => stop()); };
   }
 

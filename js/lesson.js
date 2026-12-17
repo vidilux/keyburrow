@@ -146,7 +146,7 @@ const Lesson = (() => {
     return pictures(stage, step);
   }
 
-  const hasMusic = step => !!(step.score || step.left || step.rhythm || step.note);
+  const hasMusic = step => !!(step.score || step.left || step.rhythm || step.note) && step.type !== 'spot';
   function pictures(stage, step) {
     if (step.map) stage.append(miniPiano(step.keys[0], step.keys[1], step.dot));
     if (step.hand && step.type !== 'learn') stage.append(hand(step));
@@ -267,11 +267,18 @@ const Lesson = (() => {
       ask(stage, step);
       let kb = null;
       if (step.keys) kb = showPiano(step);
-      const listen = step.play ? listenButton('Play it again', playKeys(step.play, step.gap)) : null;
+      const sound = step.play ? playKeys(step.play, step.gap) :
+        step.heard ? playMusic(step.heard, readMusic(step.heard), () => {}, () => {}) : null;
+      const listen = sound ? listenButton('Play it again', sound) : null;
       if (listen) stage.append(listen);
 
       const order = step.fixed ? step.options : [...step.options].sort(() => Math.random() - 0.5);
-      const buttons = order.map(option => make('button', { class: 'option', ...onAnyFinger(() => choose(option)) }, option));
+      // With `pictures`, each button shows written music. Its name appears once you've answered.
+      const buttons = order.map((option, i) => {
+        const picture = step.pictures && drawStaff(step.pictures[option]).element;
+        return make('button', { class: 'option' + (picture ? ' picture' : ''), 'data-option': option, 'aria-label': picture ? `Picture ${i + 1}` : null,
+          ...onAnyFinger(() => choose(option)) }, picture || option);
+      });
       stage.append(make('div', { class: 'options' }, ...buttons));
 
       function choose(option) {
@@ -282,11 +289,37 @@ const Lesson = (() => {
         buttons[order.indexOf(option)].classList.add(right ? 'right' : 'wrong');
         buttons.forEach((b, i) => {
           if (order[i] === step.answer) b.classList.add('right');
+          if (step.pictures) b.append(make('span', { class: 'picture-name' }, order[i]));
           b.disabled = true;
         });
         if (kb && step.glow) kb.label(step.glow.filter(m => !isBlack(m) || namesBlackKeys(step)));
         answer(step, right);
       }
+    },
+
+    /* Find something on the page: tap a note in the written music. `accept`
+       lists the right notes, counting from 0. Fingers are wider than notes, so
+       the note nearest the tap is the one that counts. */
+    spot(step, stage) {
+      ask(stage, step);
+      const staff = drawStaff(step);
+      staff.element.classList.add('tappable');
+      stage.append(staff.element);
+      setBar({ text: 'Tap a note in the music.' });
+      staff.element.onclick = e => {
+        if (step.answered || Date.now() - shownAt < 400) return;
+        const far = g => {
+          const r = g.getBoundingClientRect();
+          const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+          return Math.hypot(dx, dy) + Math.abs((r.left + r.right) / 2 - e.clientX) * 0.01;
+        };
+        const nearest = [...staff.element.querySelectorAll('.note')].sort((a, b) => far(a) - far(b))[0];
+        if (!nearest || far(nearest) > 60) return;
+        const i = Number(nearest.dataset.event), right = step.accept.includes(i);
+        step.accept.forEach(n => staff.color(n, 'done'));
+        if (!right) staff.color(i, 'missed');
+        answer(step, right);
+      };
     },
 
     /* Play notes or chords in order, at your own speed. The music is either
@@ -518,7 +551,8 @@ const Lesson = (() => {
       function judge() {
         const result = judgeTiming(targets, taps);
         if (staff) staff.clear();
-        result.hits.forEach((hit, i) => paint(i, hit));
+        // In repeated music, a miss either time round should show, so paint the misses last.
+        [true, false].forEach(kind => result.hits.forEach((hit, i) => { if (!!hit === kind) paint(i, hit); }));
         if (staff && result.hits.includes(false)) staff.look(result.hits.indexOf(false));   // turn to the first miss
         count.textContent = `${result.hits.filter(Boolean).length} of ${targets.length}`;
         dots.forEach(d => d.classList.remove('now'));

@@ -15,15 +15,15 @@ function contour() {
 }
 
 const unit3 = unit('u3', 'Reading the treble clef', '#613a4e', [
-  lesson('u3-l1', 'The staff', 'clef', 'Five lines, four spaces, and your first written notes.', () => [
-    info('Meet the staff', 'Music is written on five lines called a staff. Every line and every space is one white key. Higher up means a higher sound.',
+  lesson('u3-l1', 'The whole staff', 'clef', 'Five lines, four spaces, and where your five notes lead.', () => [
+    info('The whole staff', 'You’ve read from C up to G. The staff keeps going the same way: every line and every space is one white key. Higher up means a higher sound. Ignore the two numbers and the upright lines until Unit 4.',
       { score: 'C4 D4 E4 F4 G4 A4 B4 C5', letters: true }),
     quiz('How many lines does a staff have?', 'Five', ['Four', 'Six'], 'A staff has five lines, with four spaces between them.'),
     contour(),
     info('The treble clef', 'This curly sign mostly means “right hand”. Its curl wraps around the second line from the bottom, and that line is G.', { note: 'G4', letters: true }),
     quiz('Which note does the treble clef curl around?', 'G', ['C', 'E'], 'The curl wraps around the second line, which is G.', { note: 'G4' }),
     findNote(['G4']),
-    info('Middle C on the staff', 'Middle C sits just below the staff, on its own short line. D hangs under the bottom line, and E is on it.', { score: 'C4 D4 E4:h', letters: true }),
+    info('Middle C again', 'A quick reminder: middle C sits just below the staff, on its own short line. D hangs under the bottom line, and E is on it. A hollow note just lasts longer. More on that in Unit 4.', { score: 'C4 D4 E4:h', letters: true }),
     readNote(['C4', 'G4']),
     findNote(['C4', 'G4', 'E4']),
     contour(),
@@ -178,10 +178,10 @@ const unit6 = unit('u6', 'Left hand and bass clef', '#383a69', [
     leftTune('Walk up from your pinky.', 'C3 D3 E3 F3 | G3:w', { warmup: true, letters: true, fingers: LEFT_HAND }),
     quiz('Your left pinky is on C, with one finger on each key. Which left-hand finger plays G?', 'The thumb', ['The pinky', 'Finger 3'], 'C, D, E, F, G are fingers 5, 4, 3, 2, 1. G gets the thumb.'),
     leftTune('And back down.', 'G3 F3 E3 D3 | C3:w', { warmup: true, letters: true, fingers: LEFT_HAND }),
-    leftTune('Skips: fingers 5, 3, 1.', 'C3 E3 G3 E3 | C3:w', { fingers: LEFT_HAND }),
-    inTime('Keep time with your left hand.', 'C3 C3 G3 G3 | E3 E3 C3:h', 76, { clef: 'bass', fingers: LEFT_HAND }),
-    leftTune('Steps and repeats.', 'E3 E3 F3 G3 | F3 E3 D3:h', { letters: true, fingers: LEFT_HAND }),
-    inTime('One more in time.', 'G3 F3 E3 D3 | C3:h C3', 76, { clef: 'bass', letters: true, fingers: LEFT_HAND }),
+    leftTune('Skips: fingers 5, 3, 1.', 'C3!5 E3!3 G3!1 E3!3 | C3:w!5'),
+    inTime('Keep time with your left hand.', 'C3!5 C3 G3!1 G3 | E3!3 E3 C3:h!5', 76, { clef: 'bass' }),
+    leftTune('Steps and repeats.', 'E3!3 E3 F3!2 G3!1 | F3 E3 D3:h!4'),
+    inTime('One more in time.', 'G3!1 F3 E3 D3 | C3:h!5 C3', 76, { clef: 'bass' }),
   ]),
   lesson('u6-l2', 'Bass clef lines', 'bass', 'Good Badgers Dig For Acorns: the bass clef lines.', () => [
     info('The bass clef', 'Low notes use this sign. Its two dots hug the fourth line, and that line is F, the one below middle C.', { note: 'F3', clef: 'bass', letters: true }),
@@ -230,7 +230,7 @@ const unit6 = unit('u6', 'Left hand and bass clef', '#383a69', [
 
 const unit7 = unit('u7', 'Both hands together', '#2f406b', [
   lesson('u7-l1', 'Taking turns', '⇄', 'Pass a tune from one hand to the other.', () => [
-    info('Two staves at once', 'Piano music joins two staves. The top one is for your right hand and the bottom one for your left. Turn your iPad sideways for this unit, so the keys are bigger.',
+    info('The grand staff', 'Piano music joins two staves with a curly brace. The top one is for your right hand and the bottom one for your left. Turn your iPad sideways for this unit, so the keys are bigger.',
       { score: 'C4 D4 E4:h | r:w', left: 'r:w | C3:q D3 E3:h' }),
     tune('Right hand first, then left.', 'C4 D4 E4:h | r:w', { left: 'r:w | C3:q D3 E3:h', warmup: true }),
     quiz('Which hand plays the lower staff?', 'The left hand', ['The right hand'], 'The lower staff is for lower notes, and your left hand sits on that side.', { fixed: ['The left hand', 'The right hand'], score: 'C4:w', left: 'C3:w' }),
@@ -279,15 +279,16 @@ const unit7 = unit('u7', 'Both hands together', '#2f406b', [
 
 const C_SCALE = scale('C4'), G_SCALE = scale('G4'), F_SCALE = scale('F4');
 const F_FINGERS = '12341234';
+const bareStaff = { bare: true };
 const run = names => names.join(' ');
 
 const unit8 = unit('u8', 'Major scales', '#284767', [
   lesson('u8-l1', 'C major', 'C', 'Eight notes from C to C, and the pattern inside.', () => [
     info('What is a scale?', 'A scale is a ladder of notes. C major uses only white keys, from one C to the next. It sounds like “do re mi fa sol la ti do”.', { score: run(C_SCALE), letters: true }),
-    tune('Climb the ladder.', run(C_SCALE), { warmup: true, fingers: fingering(C_SCALE, RH_SCALE) }),
+    tune('Climb the ladder. The numbers above the notes are fingers.', fingered(C_SCALE, RH_SCALE), { warmup: true }),
     info('Whole steps and half steps', 'Two keys that touch, with nothing between them, are a half step apart. Two half steps make a whole step. E to F is a half step, because no black key sits between them.', { score: 'E4:h F4 | C4 D4' }),
-    quiz('How far is it from E to F?', 'A half step', ['A whole step'], 'There’s no key between E and F, so it’s a half step.', { fixed: ['A half step', 'A whole step'] }),
-    quiz('How far is it from C to D?', 'A whole step', ['A half step'], 'There’s a black key between C and D, so it’s a whole step.', { fixed: ['A half step', 'A whole step'] }),
+    quiz('How far apart are these two notes?', 'A half step', ['A whole step'], 'They’re E and F. There’s no key between them, so it’s a half step.', { score: 'E4 F4', bare: true, fixed: ['A half step', 'A whole step'] }),
+    quiz('How far apart are these two notes?', 'A whole step', ['A half step'], 'They’re C and D. There’s a black key between them, so it’s a whole step.', { score: 'C4 D4', bare: true, fixed: ['A half step', 'A whole step'] }),
     info('The major pattern', 'Every major scale uses the same steps: whole, whole, half, whole, whole, whole, half. Start it on any key and you get that key’s major scale.', { score: run(C_SCALE) }),
     quiz('Where are the half steps in C major?', 'E to F, and B to C', ['C to D, and G to A', 'D to E, and A to B'], 'Those are the two places where no black key sits in between.'),
     tune('Back down the ladder.', run([...C_SCALE].reverse())),
@@ -295,37 +296,37 @@ const unit8 = unit('u8', 'Major scales', '#284767', [
     hearWhich('Does this scale go up or down?', { Up: C_SCALE.map(midiOf), Down: [...C_SCALE].reverse().map(midiOf) }, { gap: 0.35 }),
   ]),
   lesson('u8-l2', 'Thumb under', '1-2-3-1', 'The finger trick that lets you play eight notes smoothly.', () => [
-    info('Five fingers, eight notes', 'Play C, D, E with 1, 2, 3. Then tuck your thumb under to reach F, and carry on 1, 2, 3, 4, 5.', { score: run(C_SCALE), fingers: fingering(C_SCALE, RH_SCALE) }),
-    tune('1, 2, 3, then thumb under.', 'C4 D4 E4 F4', { warmup: true, fingers: fingering(C_SCALE, RH_SCALE) }),
+    info('Five fingers, eight notes', 'Play C, D, E with 1, 2, 3. Then tuck your thumb under to reach F, and carry on 1, 2, 3, 4, 5. Sheet music prints these numbers by the notes.', { score: fingered(C_SCALE, RH_SCALE) }),
+    tune('1, 2, 3, then thumb under.', 'C4!1 D4!2 E4!3 F4!1', { warmup: true }),
     quiz('Going up C major, which note does your thumb tuck under to reach?', 'F', ['E', 'G'], 'Fingers 1, 2, 3 play C, D, E, then the thumb takes F.'),
-    tune('C major, going up. Tuck your thumb after E.', run(C_SCALE), { fingers: fingering(C_SCALE, RH_SCALE) }),
-    info('Coming down', 'On the way down, play 5, 4, 3, 2, 1. Then finger 3 crosses over your thumb to reach E.', { score: run([...C_SCALE].reverse()), fingers: fingering(C_SCALE, RH_SCALE) }),
-    tune('Down, with finger 3 crossing over.', run([...C_SCALE].reverse()), { fingers: fingering(C_SCALE, RH_SCALE) }),
-    info('Left hand scale', 'Your left hand starts 5, 4, 3, 2, 1. Then finger 3 crosses over the thumb to reach A.', { score: run(scale('C3')), clef: 'bass', fingers: fingering(scale('C3'), LH_SCALE) }),
-    leftTune('Left hand, going up.', run(scale('C3')), { warmup: true, fingers: fingering(scale('C3'), LH_SCALE) }),
+    tune('C major, going up. Tuck your thumb after E.', fingered(C_SCALE, RH_SCALE)),
+    info('Coming down', 'On the way down, play 5, 4, 3, 2, 1. Then finger 3 crosses over your thumb to reach E.', { score: fingered([...C_SCALE].reverse(), '54321321') }),
+    tune('Down, with finger 3 crossing over.', fingered([...C_SCALE].reverse(), '54321321')),
+    info('Left hand scale', 'Your left hand starts 5, 4, 3, 2, 1. Then finger 3 crosses over the thumb to reach A.', { score: fingered(scale('C3'), LH_SCALE), clef: 'bass' }),
+    leftTune('Left hand, going up.', fingered(scale('C3'), LH_SCALE), { warmup: true }),
     quiz('In the left hand, going up, which finger crosses over the thumb?', 'Finger 3', ['Finger 5', 'Finger 2'], 'After 5, 4, 3, 2, 1, finger 3 crosses over to play A.'),
     inTime('Right hand, up and down.', run(upDown(C_SCALE)) + ' r', 88),
     leftTune('Left hand, coming down.', run(scale('C3').reverse())),
   ]),
   lesson('u8-l3', 'G major', 'G', 'A scale with one black key: F sharp.', () => [
     info('G major needs a black key', 'Follow the major pattern from G, and the seventh note lands on a black key: F sharp. A sharp means “one half step higher”.', { score: run(G_SCALE), letters: true }),
-    tune('G major. Watch for F sharp.', run(G_SCALE), { warmup: true, fingers: fingering(G_SCALE, RH_SCALE) }),
-    quiz('Which note is sharp in G major?', 'F', ['C', 'G'], 'G, A, B, C, D, E, F sharp, G. Only F is sharp.'),
+    tune('G major. Watch for F sharp.', fingered(G_SCALE, RH_SCALE), { warmup: true }),
+    spot('Tap the note that’s sharp in the G major scale.', 'G4 A4 B4 C5 D5 E5 F5 G5', 6, 'G, A, B, C, D, E, F sharp, G. The seventh note, F, is the sharp one.', bareStaff),
     info('The key signature', 'Instead of writing a sharp beside every F, we put one sharp at the start of the line. It means every F is F sharp.', { score: run(G_SCALE), key: 'G' }),
     tune('The sharp is at the start now. Remember it!', run(G_SCALE), { key: 'G' }),
-    quiz('This key signature has one sharp. Which key is it?', 'G major', ['C major', 'F major'], 'One sharp, F sharp, means G major.', { note: 'G4', key: 'G' }),
+    quiz('This key signature has one sharp. Which key is it?', 'G major', ['C major', 'F major'], 'One sharp, F sharp, means G major.', { score: '_:w', bare: true, key: 'G' }),
     tune('G major, coming down.', run([...G_SCALE].reverse()), { key: 'G' }),
     tune('A tune in G.', 'G4 A4 B4 G4 | C5 B4 A4:h | D5:q E5 F#5 D5 | G5:w', { key: 'G' }),
     inTime('G major in time.', run(G_SCALE), 84, { key: 'G' }),
   ]),
   lesson('u8-l4', 'F major', 'F', 'A scale with one flat, and a new set of fingers.', () => [
     info('F major has a flat', 'From F, the fourth note lands on the black key below B: B flat. A flat means “one half step lower”.', { score: run(F_SCALE), letters: true }),
-    tune('F major. Thumb under after finger 4 this time.', run(F_SCALE), { warmup: true, fingers: fingering(F_SCALE, F_FINGERS) }),
-    quiz('Which note is flat in F major?', 'B', ['E', 'F'], 'F, G, A, B flat, C, D, E, F. Only B is flat.'),
+    tune('F major. Thumb under after finger 4 this time.', fingered(F_SCALE, F_FINGERS), { warmup: true }),
+    spot('Tap the note that’s flat in the F major scale.', 'F4 G4 A4 B4 C5 D5 E5 F5', 3, 'F, G, A, B flat, C, D, E, F. The fourth note, B, is the flat one.', bareStaff),
     tune('One flat at the start: every B is B flat.', run(F_SCALE), { key: 'F' }),
     quiz('In F major, which finger comes just before the thumb tucks under?', 'Finger 4', ['Finger 3', 'Finger 5'], 'The right hand plays 1, 2, 3, 4, then thumb under: 1, 2, 3, 4.'),
     tune('F major, coming down.', run([...F_SCALE].reverse()), { key: 'F' }),
-    quiz('This key signature has one flat. Which key is it?', 'F major', ['G major', 'C major'], 'One flat, B flat, means F major.', { note: 'F4', key: 'F' }),
+    quiz('This key signature has one flat. Which key is it?', 'F major', ['G major', 'C major'], 'One flat, B flat, means F major.', { score: '_:w', bare: true, key: 'F' }),
     tune('A tune in F.', 'F4 A4 C5 A4 | Bb4 A4 G4:h | G4:q A4 Bb4 G4 | F4:w', { key: 'F' }),
     inTime('F major in time.', run(F_SCALE), 84, { key: 'F' }),
     tune('Can you still play G major?', run(G_SCALE), { key: 'G' }),
@@ -335,7 +336,11 @@ const unit8 = unit('u8', 'Major scales', '#284767', [
 /* ---------- Unit 9: chords ---------- */
 
 const CFG = { C: ['C4', 'major'], F: ['F4', 'major'], G: ['G4', 'major'] };
-const spellChord = (label, names, others) => quiz(`Which notes make ${label}?`, names, others, 'Start on the name of the chord, then skip a letter each time.');
+// Find a chord on the staff. Each option is a stack of notes.
+const spellChord = (label, names, others) => which(`Which stack is ${label}?`, names, Object.fromEntries([names, ...others].map(n => [n, { score: placed(n.split(', ')).join('+') + ':w', bare: true }])),
+  'Start on the name of the chord, then skip a letter each time.', { skill: 'read-chords' });
+// 'G, B, D' -> G4 B4 D5: each note sits above the one before.
+const placed = letters => letters.reduce((out, l) => { let n = l + 4; while (out.length && pitch(n).step <= pitch(out[out.length - 1]).step) n = raise(n); return [...out, n]; }, []);
 
 const unit9 = unit('u9', 'Chords', '#234d61', [
   lesson('u9-l1', 'C chord', 'C', 'Three notes at once: your first full chord.', () => [
@@ -359,6 +364,8 @@ const unit9 = unit('u9', 'Chords', '#234d61', [
     spellChord('a G chord', 'G, B, D', ['G, A, B', 'G, C, E']),
     playChord(chord('F4'), 'an F chord'),
     playChord(chord('G4'), 'a G chord'),
+    readChord([CFG.C, CFG.F, CFG.G]),
+    playStack([CFG.C, CFG.F, CFG.G]),
     chordChart('Play each chord by its name.', [CFG.C, CFG.F, CFG.G, CFG.C]),
     quiz('These notes are stacked like a snowman. Which chord is it?', 'F', ['C', 'G'], 'The bottom note is F, then A and C: an F chord.', { score: 'F4+A4+C5:w' }),
     tune('Read the stacks.', 'C4+E4+G4:h F4+A4+C5 | G4+B4+D5 C4+E4+G4'),
@@ -374,7 +381,7 @@ const unit9 = unit('u9', 'Chords', '#234d61', [
     quiz('Which notes are in this chord?', 'F, A and C', ['C, E and G', 'C, G and A'], 'From the bottom it’s C, F, A. Those are the notes of F, rearranged.', { score: 'C4+F4+A4:w' }),
     inTime('Two chords for each bar.', 'C4+E4+G4:h C4+F4+A4 | C4+E4+G4 B3+D4+G4 | C4+E4+G4:w', 76),
     leftTune('The same moves, left hand.', 'C3+E3+G3:w | C3+F3+A3 | B2+D3+G3 | C3+E3+G3'),
-    chordChart('Jump between the basic shapes.', [CFG.C, CFG.G, CFG.F, CFG.C]),
+    tune('Jump between the basic shapes. The letters above the staff name each chord.', 'C4+E4+G4:h!@C G4+B4+D5!@G | F4+A4+C5!@F C4+E4+G4!@C'),
   ]),
   lesson('u9-l4', 'Accompany a song', '★', 'Left-hand chords under a tune you know.', () => song({
     title: 'Twinkle with chords', text: 'Left hand plays chords, right hand plays the tune. Learn one bar at a time, and don’t hurry.',
@@ -416,7 +423,7 @@ const unit10 = unit('u10', 'Sharps, flats and minor', '#215158', [
   ]),
   lesson('u10-l3', 'A minor', 'Am', 'A darker sound, using only white keys.', () => [
     info('Minor sounds different', 'Start on A, use only white keys, and you get A minor. Many people find minor sadder or more mysterious than major.', { score: run(A_MINOR), letters: true }),
-    tune('A minor, one note at a time.', run(A_MINOR), { warmup: true, fingers: fingering(A_MINOR, RH_SCALE) }),
+    tune('A minor, one note at a time.', fingered(A_MINOR, RH_SCALE), { warmup: true }),
     hearMajorMinor(),
     quiz('Which major scale shares all its notes with A minor?', 'C major', ['G major', 'F major'], 'Both use only white keys. They’re called relatives.'),
     tune('Back down to A.', run([...A_MINOR].reverse())),
@@ -428,11 +435,11 @@ const unit10 = unit('u10', 'Sharps, flats and minor', '#215158', [
   ]),
   lesson('u10-l4', 'D and E minor', 'Dm Em', 'Two more minor scales, and the keys they’re related to.', () => [
     info('E minor', 'E minor is the relative of G major, so it has one sharp: F sharp.', { score: run(E_MINOR), key: 'G' }),
-    tune('E minor, going up.', run(E_MINOR), { key: 'G', warmup: true, fingers: fingering(E_MINOR, RH_SCALE) }),
+    tune('E minor, going up.', fingered(E_MINOR, RH_SCALE), { key: 'G', warmup: true }),
     quiz('E minor shares its key signature with…', 'G major', ['C major', 'F major'], 'Both have one sharp: F sharp.', { note: 'E4', key: 'G' }),
     tune('E minor, coming down.', run([...E_MINOR].reverse()), { key: 'G' }),
     info('D minor', 'D minor is the relative of F major, so it has one flat: B flat.', { score: run(D_MINOR), key: 'F' }),
-    tune('D minor, going up.', run(D_MINOR), { key: 'F', warmup: true, fingers: fingering(D_MINOR, RH_SCALE) }),
+    tune('D minor, going up.', fingered(D_MINOR, RH_SCALE), { key: 'F', warmup: true }),
     quiz('How do you find a major key’s minor relative?', 'Go down three half steps', ['Go up three half steps', 'Add a sharp'], 'From C, three half steps down is A. So A minor is the relative of C major.'),
     tune('A tune in D minor.', 'D4 F4 A4 F4 | Bb4 A4 G4:h | A4:q G4 F4 E4 | D4:w', { key: 'F' }),
     inTime('E minor in time.', run(E_MINOR), 92, { key: 'G' }),

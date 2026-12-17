@@ -1,4 +1,4 @@
-/* units.js — the whole path in order, the starting levels, and the rule for
+/* units.js — both paths in order, the starting levels, and the rule for
    which lessons are open. It also makes the level tests. Loads after all the
    lesson files. */
 
@@ -13,19 +13,32 @@ const UNITS = [
 // A sign goes up on the path where each section begins.
 const SECTIONS = { u1: 'Beginner', u6: 'Getting fluent', u11: 'Intermediate', u14: 'Advanced' };
 
-const ALL_LESSONS = UNITS.flatMap(u => u.lessons);
+/* The sheet music path has its own units. They're open from the top down,
+   whatever level the player is at. */
+const SHEET_UNITS = [sheet1, sheet2, sheet3, sheet4, sheet5, sheet6, sheet7, sheet8, sheet9, sheet10, sheet11, sheet12];
+const SHEET_SECTIONS = { s1: 'The basics', s5: 'Sharps, flats and keys', s7: 'Intervals and chords', s9: 'Signs and words', s12: 'The whole page' };
+
+/* The switch at the top of the screen goes between these. */
+const TRACKS = [
+  { id: 'piano', name: 'Piano', units: UNITS, sections: SECTIONS },
+  { id: 'sheet', name: 'Sheet Music', units: SHEET_UNITS, sections: SHEET_SECTIONS },
+];
+TRACKS.forEach(t => { t.lessons = t.units.flatMap(u => u.lessons); });
+const trackOf = lesson => TRACKS.find(t => t.lessons.includes(lesson)) || TRACKS[0];     // level tests belong to Piano
+const ALL_LESSONS = TRACKS.flatMap(t => t.lessons);
 
 /* The first-time menu. `start` is the unit each level begins at. */
 const LEVELS = [
   { id: 'fresh',   name: 'Fresh paws',     about: 'I’ve never played a note.', start: 'u1' },
-  { id: 'pebble',  name: 'Pebble finder',  about: 'I know some keys, but I don’t read music yet.', start: 'u3' },
+  { id: 'pebble',  name: 'Pebble finder',  about: 'I know the keys, and I can read from C up to G.', start: 'u3' },
   { id: 'tunnel',  name: 'Tunnel digger',  about: 'I read simple music and can play easy tunes.', start: 'u6' },
   { id: 'deep',    name: 'Deep explorer',  about: 'I use both hands and know some scales and chords.', start: 'u11' },
   { id: 'crystal', name: 'Crystal master', about: 'I’m experienced. Give me a real challenge.', start: 'u14' },
 ];
 
-// Where the player's level starts them, as a place in UNITS.
-const startUnit = () => {
+// Where the player's level starts them, as a place in UNITS. Levels only move the piano path.
+const startUnit = (track = TRACKS[0]) => {
+  if (track !== TRACKS[0]) return 0;
   const level = LEVELS.find(l => l.id === Store.level) || LEVELS[0];
   return UNITS.findIndex(u => u.id === level.start);
 };
@@ -76,15 +89,14 @@ function testQuestions(unit, count) {
 
 /* A lesson is open if it comes before the player's starting point, is the first
    one there, is already done, or follows one that's done. */
+const firstLesson = track => track.lessons.indexOf(track.units[startUnit(track)].lessons[0]);
 function isUnlocked(lesson) {
-  const i = ALL_LESSONS.indexOf(lesson);
-  const first = ALL_LESSONS.indexOf(UNITS[startUnit()].lessons[0]);
-  return i <= first || Store.isDone(lesson.id) || Store.isDone(ALL_LESSONS[i - 1].id);
+  const track = trackOf(lesson), i = track.lessons.indexOf(lesson);
+  return i <= firstLesson(track) || Store.isDone(lesson.id) || Store.isDone(track.lessons[i - 1].id);
 }
 
 /* The lesson to play next: the first unfinished one from the starting point
    on. Once those are done, anything skipped earlier. */
-function nextLesson() {
-  const first = ALL_LESSONS.indexOf(UNITS[startUnit()].lessons[0]);
-  return ALL_LESSONS.slice(first).find(l => !Store.isDone(l.id)) || ALL_LESSONS.find(l => !Store.isDone(l.id));
+function nextLesson(track = TRACKS[0]) {
+  return track.lessons.slice(firstLesson(track)).find(l => !Store.isDone(l.id)) || track.lessons.find(l => !Store.isDone(l.id));
 }

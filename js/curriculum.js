@@ -9,7 +9,8 @@
 
      learn   Digby explains something.        { title, text, keys, glow, labels, play }
      tap     Press the right key(s).          { prompt, keys, accept, all?, together?, listen? }
-     choice  Pick an answer.                  { prompt, options, answer, play?, keys?, glow? }
+     choice  Pick an answer.                  { prompt, options, answer, play?, keys?, glow?, pictures?, heard? }
+     spot    Tap a note in the written music. { prompt, score or rhythm, accept: [which notes, from 0] }
      melody  Play notes at your own speed.    { prompt, keys, notes or score, warmup? }
      beat    Play in time with a ticking beat. { prompt, bpm, beats or rhythm or score, keys?, accept? }
 
@@ -26,7 +27,11 @@
      hand    draws a hand with these fingers lit, e.g. [1, 5]. leftHand: true for the left
      score   written music to show on a staff (score.js explains how to type it)
      left    the left hand's music, on a second staff
-     note    one written note
+     note    one written note, hollow unless noteLength says otherwise ('q')
+     letters true prints each note's name under it. Use it on teaching cards and first tries
+     bare    true leaves out the time signature and bar lines
+     pictures  in a choice, written music for each option: { option: { score: '...' } }
+     heard   in a choice, written music to hear but not see
      flats   true or false: call black keys flats or sharps
      fingers puts finger numbers on the keys, e.g. RIGHT_HAND
      byFinger  in a melody, show finger numbers instead of letters
@@ -71,6 +76,14 @@ function findMiddleC(keys) {
   return { type: 'tap', skill: 'middle-C', prompt: 'Tap middle C.', keys, accept: [C4], map: true,
     why: 'Middle C is the C closest to the center of the full piano. Use the picture to see where you are.' };
 }
+
+/* The first units use the staff from the start: notes are played from the page,
+   with letters under them only while they're new. These helpers (from
+   builders.js) keep the same piano on screen and leave out the time signature,
+   which comes in Unit 4. */
+const onStaff = (prompt, score, options = {}) => tune(prompt, score, { skill: 'play-tune', bare: true, ...options });
+const readStaff = pool => ({ ...readNote(pool), noteLength: 'q', remake: () => readStaff(pool) });
+const playStaff = (pool, keys) => ({ ...findNote(pool), keys, noteLength: 'q', remake: () => playStaff(pool, keys) });
 
 /* ---------- Unit 1 ---------- */
 
@@ -143,6 +156,11 @@ const unit1Lessons = [
         text: 'A full piano has eight Cs. The one closest to the center is called middle C. It is home base for both of your hands.',
         keys: [C3, E5], glow: [C4], labels: [C4], play: [C4], map: true, dot: C4 },
       findMiddleC([C3, E5]),
+      { type: 'learn', title: 'Middle C on paper',
+        text: 'Sheet music is written on five lines, called a staff. Middle C sits just below it, on a short line of its own. You’ll see it a lot.',
+        score: 'C4', bare: true, letters: true, keys: [C3, E5], labels: [C4] },
+      { type: 'spot', skill: 'read-treble', prompt: 'Tap middle C on the staff.', score: 'G4 C4 E4', bare: true, accept: [1],
+        why: 'Middle C is the one below the staff, with a short line through it.' },
       { type: 'learn', title: 'From C to C is an octave',
         text: 'Every C has the same letter, and they sound like the same note at different heights. The distance from one C to the next is called an octave.',
         keys: [C3, E5], glow: [C3, C4, C5], labels: [C3, C4, C5], play: [C3, C4, C5] },
@@ -154,6 +172,8 @@ const unit1Lessons = [
       { type: 'choice', skill: 'octaves', prompt: 'What do we call the distance from one C to the next C?',
         options: ['An octave', 'A chord', 'A beat'], answer: 'An octave', why: 'It is an octave. "Oct" means eight: count C D E F G A B C.' },
       findMiddleC([F3, G5]),
+      { type: 'choice', skill: 'read-treble', prompt: 'Which written note is this?', note: 'C4', noteLength: 'q', options: ['Middle C', 'The highest C', 'Not a C'], answer: 'Middle C', fixed: true,
+        why: 'It’s just below the staff, on its own short line: middle C.' },
       { type: 'melody', skill: 'octaves', prompt: 'Play the three Cs: low, middle, high, then back home.', keys: [C3, E5], notes: [C3, C4, C5, C4] },
       { type: 'beat', skill: 'steady-beat', prompt: 'Tap middle C on every beat. A little faster this time.', bpm: 76, beats: 8, keys: [F3, G4], accept: [C4] },
       higherOrLower(C4, C5),
@@ -163,7 +183,7 @@ const unit1Lessons = [
   },
   {
     id: 'u1-l4', title: 'The music alphabet', glyph: 'A–G',
-    blurb: 'Seven letters name every white key. Learn them, plus D and E.',
+    blurb: 'Seven letters name every white key. Learn them, plus D and E on the piano and on the staff.',
     build: () => [
       { type: 'learn', title: 'Seven letters, over and over',
         text: 'White keys are named A B C D E F G. After G, it starts again at A.',
@@ -176,15 +196,19 @@ const unit1Lessons = [
       { type: 'tap', skill: 'find-D', prompt: 'Tap D.', keys: [C4, B4], accept: [D4], why: 'D is tucked between the two black keys.' },
       { type: 'tap', skill: 'find-E', prompt: 'Tap E.', keys: [C4, B4], accept: [E4], why: 'E is just to the right of the two black keys.' },
       nameTheKey(D4, ['C', 'D', 'E'], 'It sits between the two black keys, so it is D.'),
-      { type: 'melody', skill: 'play-tune', prompt: 'Walk up: C, D, E.', keys: [C4, B4], notes: [C4, D4, E4], warmup: true },
+      { type: 'learn', title: 'C, D and E on the staff',
+        text: 'Each step up the staff is the next white key. C has its short line. D hangs just under the bottom line. E sits on the bottom line.',
+        score: 'C4 D4 E4', bare: true, letters: true, keys: [C4, B4], labels: [C4, D4, E4] },
+      onStaff('Walk up. Read each note, then play it.', 'C4 D4 E4', { keys: [C4, B4], letters: true, warmup: true }),
+      readStaff(['C4', 'D4', 'E4']),
       upOrDown(),
       nameTheKey(E5, ['C', 'D', 'E'], 'It is just to the right of the two black keys, so it is E.', [C4, G5]),
       { type: 'choice', skill: 'alphabet', prompt: 'Which letter comes just before C?', options: ['B', 'D', 'G'], answer: 'B',
         why: 'A, B, C. So B comes just before C.' },
       { type: 'tap', skill: 'find-D', all: true, prompt: 'Find both Ds.', keys: [C4, G5], accept: [D4, D5], why: 'Look for each group of two black keys. D is in the middle of it.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Up and back down: C, D, E, D, C.', keys: [C4, B4], notes: [C4, D4, E4, D4, C4] },
+      onStaff('Up and back down. Follow the notes.', 'C4 D4 E4 D4 C4', { keys: [C4, B4] }),
       { type: 'tap', skill: 'find-E', prompt: 'Tap any E.', keys: [C3, B4], accept: [E3, E4], why: 'E is just to the right of two black keys.' },
-      upOrDown(),
+      playStaff(['C4', 'D4', 'E4'], [C4, B4]),
     ],
   },
   {
@@ -199,11 +223,11 @@ const unit1Lessons = [
       findMiddleC(pick([[C3, E5], [F3, G5]])),
       { type: 'choice', skill: 'alphabet', prompt: 'How many different letters name the white keys?', options: ['Five', 'Seven', 'Eight'], answer: 'Seven', fixed: true,
         why: 'A B C D E F G: seven letters, repeated all the way up.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Play E, D, C, D, E.', keys: [C4, B4], notes: [E4, D4, C4, D4, E4] },
+      onStaff('Read and play.', 'E4 D4 C4 D4 E4', { keys: [C4, B4] }),
       whichCWasThat(),
       { type: 'tap', skill: 'find-D', prompt: 'Tap any D.', keys: [F3, E5], accept: [D4, D5], why: 'D is in the middle of a group of two black keys. Groups of three don’t count.' },
       { type: 'beat', skill: 'steady-beat', prompt: 'Tap middle C on every beat.', bpm: 72, beats: 8, keys: [C4, B4], accept: [C4] },
-      upOrDown(),
+      readStaff(['C4', 'D4', 'E4']),
       { type: 'tap', skill: 'find-C', all: true, prompt: 'Tap every C you can see.', keys: [C3, E5], accept: [C3, C4, C5], why: WHY_C },
     ],
   },
@@ -254,12 +278,12 @@ function mysteryNote(choices) {
                       : `It was ${noteName(heard)}. It sounded higher than C.` };
 }
 
-/* Two keys light up: is that a step, a skip or a repeat? Hear it too. */
+/* Two written notes: is that a step or a skip? Hear it too. */
 function stepOrSkip(a, b) {
   const step = Math.abs(FIVE.indexOf(a) - FIVE.indexOf(b)) === 1;
-  return { type: 'choice', skill: 'steps-skips', prompt: `From ${noteName(a)} to ${noteName(b)}: is that a step or a skip?`,
-    keys: HAND_KEYS, glow: [a, b], labels: [a, b], play: [a, b], options: ['Step', 'Skip'], answer: step ? 'Step' : 'Skip', fixed: true,
-    why: step ? 'They are next-door white keys, so it is a step.' : 'There is a white key between them, so it is a skip.' };
+  return { type: 'choice', skill: 'steps-skips', prompt: 'From the first note to the second: is that a step or a skip?',
+    score: `${noteName(a)}4 ${noteName(b)}4`, bare: true, play: [a, b], options: ['Step', 'Skip'], answer: step ? 'Step' : 'Skip', fixed: true,
+    why: `It goes from ${noteName(a)} to ${noteName(b)}. ` + (step ? 'They are next-door white keys, so it is a step.' : 'There is a white key between them, so it is a skip.') };
 }
 
 /* Which finger plays this key? */
@@ -287,16 +311,19 @@ const unit2Lessons = [
         keys: HAND_KEYS, glow: FIVE, labels: FIVE, fingers: RIGHT_HAND, play: FIVE },
       { type: 'tap', skill: 'fingers', prompt: 'Keep your hand hovering there. Press middle C with your thumb.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4],
         why: 'Your thumb is finger 1. Its key is middle C, the one marked 1.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Walk up with fingers 1, 2, 3.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, D4, E4], warmup: true },
+      { type: 'learn', title: 'Your five notes on the staff',
+        text: 'Music is written on five lines, called a staff. Middle C sits just below, on its own short line. Every step up is the next white key and the next finger: D hangs below, E is on the bottom line, F is in the first space, and G is on the second line. The numbers above are fingers.',
+        score: 'C4!1 D4!2 E4!3 F4!4 G4!5', bare: true, letters: true, keys: HAND_KEYS, labels: FIVE },
+      onStaff('Walk up with fingers 1, 2, 3.', 'C4!1 D4!2 E4!3', { keys: HAND_KEYS, letters: true, warmup: true }),
       { type: 'choice', skill: 'fingers', prompt: 'What number is the glowing finger?', hand: [5], hideNumbers: true,
         options: ['1', '4', '5'], answer: '5', fixed: true, why: 'Your pinky is the last finger, number 5.' },
       { type: 'tap', skill: 'fingers', prompt: 'Press the key under finger 4.', keys: HAND_KEYS, labels: [C4], accept: [F4],
         why: 'Finger 1 is on C, so count up: C, D, E, F. Finger 4 plays F.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'All five fingers, one after another.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: FIVE, warmup: true },
+      onStaff('All five fingers, one after another.', 'C4!1 D4!2 E4!3 F4!4 G4!5', { keys: HAND_KEYS, letters: true, warmup: true }),
       { type: 'beat', skill: 'steady-beat', prompt: 'Play middle C with your thumb on every beat.', bpm: 69, beats: 8, keys: HAND_KEYS, accept: [C4] },
       whichFinger(E4, [1, 3, 5]),
-      { type: 'melody', skill: 'play-tune', prompt: 'Now walk back down, from finger 5 to finger 1.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [G4, F4, E4, D4, C4], warmup: true },
-      upOrDown(),
+      onStaff('Now walk back down, from finger 5 to finger 1.', 'G4!5 F4!4 E4!3 D4!2 C4!1', { keys: HAND_KEYS, warmup: true }),
+      readStaff(['C4', 'D4', 'E4']),
     ],
   },
   {
@@ -304,19 +331,20 @@ const unit2Lessons = [
     blurb: 'Steps, skips and repeats with your first three fingers.',
     build: () => [
       { type: 'learn', title: 'Steps, skips and repeats',
-        text: 'Moving to the next white key is a step. Jumping over one is a skip. Playing the same key again is a repeat. Most tunes are built from these three moves.',
-        keys: HAND_KEYS, glow: [C4, D4, E4], labels: [C4, D4, E4], fingers: RIGHT_HAND, play: [C4, D4, null, C4, E4, null, C4, C4] },
+        text: 'The next white key is a step. Jumping over one is a skip. The same key again is a repeat. On the staff, a step goes line to space, and a skip goes line to line or space to space.',
+        score: 'C4 D4 _ C4 E4 _ C4 C4', bare: true, letters: true, keys: HAND_KEYS, labels: [C4, D4, E4] },
       stepOrSkip(C4, D4),
       stepOrSkip(C4, E4),
       { type: 'tap', skill: 'find-D', prompt: 'Thumb on C. Now press D with finger 2.', keys: HAND_KEYS, accept: [D4], why: 'D is one step up from C, between the two black keys.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Repeat each note: C C, D D, E E.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, C4, D4, D4, E4, E4], warmup: true },
+      onStaff('Play each note twice, as written.', 'C4 C4 D4 D4 E4 E4', { keys: HAND_KEYS, warmup: true }),
       nameTheKey(E4, ['C', 'D', 'E'], 'It is just to the right of the two black keys, so it is E.', HAND_KEYS),
       mysteryNote([C4, E4]),
-      { type: 'melody', skill: 'play-tune', prompt: 'Skip up and back: C, E, C, E, C.', keys: HAND_KEYS, notes: [C4, E4, C4, E4, C4] },
+      onStaff('Skip up and back.', 'C4 E4 C4 E4 C4', { keys: HAND_KEYS }),
       { type: 'tap', skill: 'chords', together: true, prompt: 'Fingers 1 and 3 together. Press C and E at the same time.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4, E4],
         why: 'Hold C with your thumb, then add E with finger 3.' },
       { type: 'beat', skill: 'steady-beat', prompt: 'Find E and play it on every beat, with finger 3.', bpm: 72, beats: 8, keys: HAND_KEYS, accept: [E4] },
-      { type: 'melody', skill: 'play-tune', prompt: 'Does this one sound familiar?', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [E4, D4, C4, D4, E4, E4, E4] },
+      onStaff('Read this one. Does it sound familiar?', 'E4 D4 C4 D4 E4 E4 E4', { keys: HAND_KEYS }),
+      playStaff(['C4', 'D4', 'E4'], HAND_KEYS),
       mysteryNote([C4, E4]),
     ],
   },
@@ -330,15 +358,20 @@ const unit2Lessons = [
       { type: 'tap', skill: 'find-F', prompt: 'Tap F.', keys: HAND_KEYS, accept: [F4], why: WHY_F },
       { type: 'tap', skill: 'find-G', prompt: 'Tap G.', keys: HAND_KEYS, accept: [G4], why: WHY_G },
       nameTheKey(F4, ['C', 'E', 'F', 'G'], WHY_F, HAND_KEYS),
-      { type: 'melody', skill: 'play-tune', prompt: 'Fingers 3, 4, 5 and back. Take it slowly.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [E4, F4, G4, F4, E4], warmup: true },
+      { type: 'learn', title: 'F and G on the staff',
+        text: 'F sits in the first space, just above the bottom line. G is on the second line, the one the curly treble clef wraps around.',
+        score: 'E4 F4 G4', bare: true, letters: true, keys: HAND_KEYS, labels: [E4, F4, G4] },
+      onStaff('Fingers 3, 4, 5 and back. Take it slowly.', 'E4!3 F4!4 G4!5 F4!4 E4!3', { keys: HAND_KEYS, warmup: true }),
+      readStaff(['E4', 'F4', 'G4']),
       mysteryNote([C4, G4]),
       { type: 'tap', skill: 'find-G', all: true, prompt: 'Find both Gs.', keys: [C4, B5], accept: [G4, G5], why: WHY_G },
       stepOrSkip(E4, G4),
-      { type: 'melody', skill: 'play-tune', prompt: 'Play F, G, F, E.', keys: HAND_KEYS, notes: [F4, G4, F4, E4] },
+      onStaff('Read and play.', 'F4 G4 F4 E4', { keys: HAND_KEYS }),
       nameTheKey(G4, ['D', 'F', 'G'], 'F sits just left of the three black keys, and this is one step above F, so it is G.', HAND_KEYS),
       { type: 'beat', skill: 'steady-beat', prompt: 'Find G and play it on every beat, with finger 5.', bpm: 72, beats: 8, keys: HAND_KEYS, accept: [G4] },
       { type: 'tap', skill: 'find-F', prompt: 'Tap any F.', keys: [F3, G5], accept: [F3, F4, F5], why: WHY_F },
       whichFinger(F4, [2, 4, 5]),
+      playStaff(['E4', 'F4', 'G4'], HAND_KEYS),
     ],
   },
   {
@@ -351,7 +384,8 @@ const unit2Lessons = [
       { type: 'choice', skill: 'fingers', prompt: 'In C position, where does your right thumb go?', options: ['Middle C', 'G', 'A black key'], answer: 'Middle C',
         why: 'Your thumb plays middle C, and the other fingers cover D, E, F and G.' },
       { type: 'melody', skill: 'fingers', prompt: 'Finger code! Play fingers 1, 3, 5.', keys: HAND_KEYS, labels: [C4], byFinger: true, notes: [C4, E4, G4] },
-      { type: 'melody', skill: 'play-tune', prompt: 'Up and down the whole hand.', keys: HAND_KEYS, notes: [C4, D4, E4, F4, G4, F4, E4, D4, C4] },
+      onStaff('Up and down the whole hand.', 'C4 D4 E4 F4 G4 F4 E4 D4 C4', { keys: HAND_KEYS }),
+      readStaff(['C4', 'D4', 'E4', 'F4', 'G4']),
       whichFinger(G4, [3, 4, 5]),
       mysteryNote([C4, G4]),
       { type: 'tap', skill: 'chords', together: true, prompt: 'Thumb and pinky together. Press C and G at the same time.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4, G4],
@@ -359,18 +393,18 @@ const unit2Lessons = [
       { type: 'melody', skill: 'fingers', prompt: 'Finger code! Play 5, 4, 3, 2, 1.', keys: HAND_KEYS, labels: [C4], byFinger: true, notes: [G4, F4, E4, D4, C4] },
       stepOrSkip(F4, G4),
       { type: 'beat', skill: 'steady-beat', prompt: 'Thumb on middle C, on every beat. A bit quicker now.', bpm: 80, beats: 8, keys: HAND_KEYS, accept: [C4] },
-      { type: 'melody', skill: 'play-tune', prompt: 'A little tune by Digby.', keys: HAND_KEYS, notes: [G4, E4, F4, D4, E4, C4, D4, C4] },
-      mysteryNote([C4, E4]),
+      onStaff('A little tune by Digby.', 'G4 E4 F4 D4 E4 C4 D4 C4', { keys: HAND_KEYS }),
+      freshTune({ pool: ['C4', 'D4', 'E4', 'F4', 'G4'], prompt: 'A brand new tune. Find the first note, then read the steps and skips.', last: 'q q q q', bare: true, keys: HAND_KEYS }),
     ],
   },
   {
     id: 'u2-check', title: 'Checkpoint', glyph: 'gate', checkpoint: true,
-    blurb: 'Twelve questions on your right hand, C to G. Get at least ten right to pass.',
+    blurb: 'Twelve questions on your right hand, C to G, on the keys and on the staff. Get at least ten right to pass.',
     build: () => [
       { type: 'choice', skill: 'fingers', prompt: 'What number is the glowing finger?', hand: [4], hideNumbers: true, options: ['2', '3', '4', '5'], answer: '4', fixed: true,
         why: 'Count from the thumb: 1, 2, 3, 4.' },
       { type: 'tap', skill: 'find-F', prompt: 'Tap any F.', keys: [C4, G5], accept: [F4, F5], why: WHY_F },
-      { type: 'melody', skill: 'play-tune', prompt: 'Play C, D, E, F, G.', keys: HAND_KEYS, notes: FIVE },
+      onStaff('Read and play.', 'C4 D4 E4 F4 G4', { keys: HAND_KEYS }),
       mysteryNote([C4, G4]),
       nameTheKey(G4, ['D', 'E', 'F', 'G'], 'It is one step above F, so it is G.', HAND_KEYS),
       whichFinger(E4, [2, 3, 4]),
@@ -378,8 +412,8 @@ const unit2Lessons = [
       { type: 'beat', skill: 'steady-beat', prompt: 'Find F and play it on every beat.', bpm: 76, beats: 8, keys: HAND_KEYS, accept: [F4] },
       { type: 'tap', skill: 'find-G', prompt: 'Tap any G.', keys: [C4, G5], accept: [G4, G5], why: WHY_G },
       { type: 'melody', skill: 'fingers', prompt: 'Finger code! Thumb on C, then play 1, 3, 5, 3, 1.', keys: HAND_KEYS, byFinger: true, notes: [C4, E4, G4, E4, C4] },
-      upOrDown(),
-      { type: 'melody', skill: 'play-tune', prompt: 'Play G, F, E, D, C.', keys: HAND_KEYS, notes: [G4, F4, E4, D4, C4] },
+      readStaff(['C4', 'D4', 'E4', 'F4', 'G4']),
+      onStaff('Read this one, and watch for skips.', 'G4 E4 F4 D4 C4', { keys: HAND_KEYS }),
     ],
   },
 ];

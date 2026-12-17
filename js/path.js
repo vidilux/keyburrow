@@ -8,15 +8,15 @@ const Path = (() => {
   // How far each chamber leans from the middle: -1 is left, 1 is right.
   const LEANS = [-0.55, 0.5, -0.35, 0.6, 0];
 
-  /* Draw the whole path. `onPick(lesson, unit)` runs when a chamber is tapped. */
-  function draw(host, onPick) {
+  /* Draw one track's whole path. `onPick(lesson, unit)` runs when a chamber is tapped. */
+  function draw(host, track, onPick) {
     const width = host.clientWidth;
     const swing = Math.min(width * 0.3, 270);          // how wide the tunnel winds
-    const current = nextLesson();
+    const current = nextLesson(track);
 
-    host.replaceChildren(meadow(), ...UNITS.map((unit, n) => {
+    host.replaceChildren(meadow(), ...track.units.map((unit, n) => {
       const flip = n % 2 ? -1 : 1;                     // mirror every other unit
-      const section = SECTIONS[unit.id];
+      const section = track.sections[unit.id];
       const top = HEADER + (section ? SIGN : 0);
       const spots = unit.lessons.map((lesson, i) => ({
         lesson,
@@ -29,7 +29,7 @@ const Path = (() => {
       layer.append(
         make('div', { class: 'layer-art', html: tunnel(width, height, spots, n, top) }),
         section ? make('div', { class: 'section-sign' }, section) : '',
-        header(unit, n, top));
+        header(unit, n, top, n < startUnit(track)));
       spots.forEach(spot => layer.append(...chamber(spot, unit, width, spot.lesson === current, onPick)));
       return layer;
     }));
@@ -47,9 +47,9 @@ const Path = (() => {
       </svg>` });
   }
 
-  function header(unit, n, top) {
+  function header(unit, n, top, early) {
     const done = unit.lessons.filter(l => Store.isDone(l.id)).length;
-    const skipped = n < startUnit() && !done;          // above the player's starting level
+    const skipped = early && !done;                    // above the player's starting level
     return make('header', { class: 'layer-title', style: `top:${top - 94}px` },
       make('h2', {}, `Unit ${n + 1}: ${unit.title}`),
       make('p', {}, skipped ? 'Skipped for now. Open any time.' : `${done} of ${unit.lessons.length} chambers lit`));

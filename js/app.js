@@ -24,6 +24,18 @@ const App = (() => {
     else openPath();
   }
 
+  /* There are two paths: Piano and Sheet Music. `smooth` is for coming back from a lesson. */
+  let track = TRACKS[0];
+  const scrolls = {};                      // how far down each path was when you left it
+  function openTrack(next) {
+    if (next === track) return Path.showCurrent($('path'), true);
+    scrolls[track.id] = $('path').scrollTop;
+    track = next;
+    refreshPath();
+    if (track.id in scrolls) $('path').scrollTop = scrolls[track.id];
+    else Path.showCurrent($('path'));
+  }
+
   function openPath(smooth = false) {
     show('path');
     refreshPath();
@@ -36,7 +48,7 @@ const App = (() => {
   function refreshPath() {
     drawnWidth = innerWidth;
     drawTopBar();
-    Path.draw($('path'), pickLesson);
+    Path.draw($('path'), track, pickLesson);
   }
 
   /* If days were missed, say what happened to the streak. */
@@ -58,6 +70,8 @@ const App = (() => {
   /* ---------- Top bar ---------- */
 
   function drawTopBar() {
+    $('tracks').replaceChildren(...TRACKS.map(t =>
+      make('button', { class: 'track', 'aria-pressed': String(t === track), onclick: () => openTrack(t) }, t.name)));
     const s = Store.streak, today = Store.todayXp, goal = Store.goalXp();
     const part = Math.min(1, today / goal);
     $('stats').replaceChildren(
@@ -117,7 +131,7 @@ const App = (() => {
       const level = LEVELS.find(l => l.id === list.chosen);
       if (firstTime) return chooseGoal(true, needsTest(level) ? () => offerTest(level, true) : null);
       if (needsTest(level)) return offerTest(level);
-      const move = () => { Store.setLevel(level.id); openPath(); };
+      const move = () => { Store.setLevel(level.id); track = TRACKS[0]; openPath(); };
       // Moving down is free, but say so if coming back up would take a test.
       const now = LEVELS.find(l => l.id === Store.level) || LEVELS[0];
       const downTo = UNITS.findIndex(u => u.id === level.start);
@@ -128,7 +142,7 @@ const App = (() => {
     };
     sheet(null, firstTime ? 'Hi, I’m Digby! How well do you play?' : 'Your level',
       make('div', {}, make('p', {}, firstTime ? 'Already play? Pick your level. Those marked “Test” need a short test first.' :
-        'This moves your starting point. For levels marked “Test”, pass a short test first.'), list),
+        'This moves your starting point on the Piano path. For levels marked “Test”, pass a short test first.'), list),
       firstTime ? [{ text: 'Next', onTap: save }] : [{ text: 'Cancel', quiet: true }, { text: 'Choose level', onTap: save }], !firstTime);
   }
 
@@ -174,7 +188,7 @@ const App = (() => {
 
   function confirmErase() {
     sheet('sad', 'Erase everything?', 'This removes your XP, streak and lessons from this device. It can’t be undone.', [
-      { text: 'Erase', quiet: true, onTap() { Store.erase(); chooseLevel(true); } },
+      { text: 'Erase', quiet: true, onTap() { Store.erase(); track = TRACKS[0]; chooseLevel(true); } },
       { text: 'Keep my progress' },
     ]);
   }
@@ -183,8 +197,8 @@ const App = (() => {
 
   function pickLesson(lesson) {
     if (!isUnlocked(lesson)) {
-      const before = ALL_LESSONS[ALL_LESSONS.indexOf(lesson) - 1];
-      const canSkip = LEVELS.some(l => unitsToProve(l).length);
+      const before = track.lessons[track.lessons.indexOf(lesson) - 1];
+      const canSkip = track === TRACKS[0] && LEVELS.some(l => unitsToProve(l).length);      // levels are only for the piano path
       return toast(`Finish “${before.title}” first.${canSkip ? ' Too easy? Tap your streak to test for a higher level.' : ''}`);
     }
     const done = Store.isDone(lesson.id);
@@ -210,6 +224,7 @@ const App = (() => {
 
   function showResults(lesson, result) {
     const level = lesson.levelTest;        // only set for a level test
+    if (level) track = TRACKS[0];
     if (level && result.passed) Store.setLevel(level.id);
     const r = Store.finishLesson(result);
     show('results');
@@ -336,5 +351,5 @@ const App = (() => {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
   }
 
-  return { openPath, toast };
+  return { openPath, openTrack, toast };
 })();

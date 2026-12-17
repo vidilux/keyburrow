@@ -25,6 +25,8 @@ const upDown = names => [...names, ...names.slice(0, -1).reverse()];
 const RH_SCALE = '12312345', LH_SCALE = '54321321';       // the usual fingers for most scales
 // Which finger plays which key, e.g. fingering(scale('C4'), RH_SCALE)
 const fingering = (names, digits) => Object.fromEntries(names.map((n, i) => [midiOf(n), Number(digits[i])]));
+// The same, printed above the notes as real sheet music does: 'C4!1 D4!2 E4!3'
+const fingered = (names, digits) => names.map((n, i) => n + '!' + digits[i]).join(' ');
 
 const CHORDS = {
   major: [[0, 0], [2, 4], [4, 7]],
@@ -32,8 +34,11 @@ const CHORDS = {
   dom7:  [[0, 0], [2, 4], [4, 7], [6, 10]],
   maj7:  [[0, 0], [2, 4], [4, 7], [6, 11]],
   min7:  [[0, 0], [2, 3], [4, 7], [6, 10]],
+  dim:   [[0, 0], [2, 3], [4, 6]],
+  aug:   [[0, 0], [2, 4], [4, 8]],
+  sus4:  [[0, 0], [3, 5], [4, 7]],
 };
-const CHORD_SUFFIX = { major: '', minor: 'm', dom7: '7', maj7: 'maj7', min7: 'm7' };
+const CHORD_SUFFIX = { major: '', minor: 'm', dom7: '7', maj7: 'maj7', min7: 'm7', dim: 'dim', aug: 'aug', sus4: 'sus4' };
 const raise = name => name.replace(/\d/, d => Number(d) + 1);
 
 /* chord('C4', 'major') is C4 E4 G4. An inversion moves the bottom note up an octave. */
@@ -59,7 +64,8 @@ function keysAround(midis, fewest = 10) {
   while (keysBetween(from, to).filter(m => !isBlack(m)).length < fewest) { to++; while (!tidy(to)) to++; }
   return [from, to];
 }
-const namesIn = text => text.match(/[A-G][#b]*\d/g) || [];
+// The note names in some typed music, leaving out signs such as !@C7
+const namesIn = text => text.replace(/!\S*/g, '').match(/[A-G][#b]*\d/g) || [];
 
 // Settings that depend on the notes: the keys to show, and sharps or flats.
 function settings(names, options) {
@@ -72,19 +78,29 @@ function settings(names, options) {
 
 // Digby explains something. Add `score` to show and play music.
 const info = (title, text, options = {}) => {
-  const names = namesIn((options.score || '') + ' ' + (options.left || ''));
-  return { type: 'learn', title, text, ...(names.length ? settings(names, options) : options) };
+  const names = namesIn([options.score, options.left, options.voice2].join(' '));
+  return { type: 'learn', title, text, ...(names.length ? settings(names, { keys: keysAround(readMusic(options).events.flatMap(e => e.midis)), ...options }) : options) };
 };
 
 // A question with buttons. The answers are shuffled unless `fixed` is set.
 const quiz = (prompt, answer, others, why, options = {}) =>
   ({ type: 'choice', skill: 'theory', prompt, answer, options: options.fixed || [answer, ...others], why, ...options, fixed: !!options.fixed });
 
+// A question whose answers are pictures of music. `pictures` is { name: music }.
+// The names only appear once you've answered.
+const which = (prompt, answer, pictures, why, options = {}) =>
+  ({ type: 'choice', skill: 'sheet-signs', prompt, answer, options: Object.keys(pictures), pictures, why, ...options });
+
+// Tap a note in the written music. `accept` counts the notes from 0.
+const spot = (prompt, score, accept, why, options = {}) =>
+  ({ type: 'spot', skill: 'sheet-signs', prompt, score, accept: [].concat(accept), why, ...options });
+
 // Play written music at your own speed. Middle C is always on screen, with its
 // name on, so it's clear which octave the notes are in.
 const tune = (prompt, score, options = {}) =>
   ({ type: 'melody', skill: 'read-play', prompt, score,
-    ...settings([...namesIn(score + ' ' + (options.left || '')), 'C4'], { labels: [C4], landmark: true, ...options }) });
+    ...settings([...namesIn([score, options.left, options.voice2].join(' ')), 'C4'], { labels: [C4], landmark: true,
+      keys: keysAround([C4, ...readMusic({ score, ...options }).events.flatMap(e => e.midis)]), ...options }) });
 // Just the left hand, in the bass clef.
 const leftTune = (prompt, score, options = {}) => tune(prompt, score, { clef: 'bass', ...options });
 
@@ -112,8 +128,54 @@ function readNote(pool, clef = 'treble') {
 function findNote(pool, clef = 'treble') {
   const name = pick(pool);
   return { type: 'tap', skill: 'read-' + clef, prompt: 'Play this note.', note: name, clef, accept: [midiOf(name)],
-    ...settings([...pool, 'C4'], { labels: [C4], landmark: true }), remake: () => findNote(pool, clef),
+    ...settings([...pool, 'C4'], { labels: [C4], landmark: true, ...(name[1] === 'b' ? { flats: true } : name[1] === '#' ? { flats: false } : {}) }), remake: () => findNote(pool, clef),
     why: `It’s ${whereOnStaff(name, clef)}, so it’s ${pretty(name)}. The right key is lit up now.` };
+}
+
+// See a stack of notes and name the chord. `list` has entries like ['F4', 'major', 1].
+function readChord(list, clef = 'treble') {
+  const args = pick(list), answer = chordLabel(...args), root = pretty(args[0]);
+  const others = shuffle([...new Set(list.map(a => chordLabel(...a)))].filter(l => l !== answer)).slice(0, 3);
+  return { type: 'choice', skill: 'read-chords', prompt: 'Which chord is this?', score: stack(...args) + ':w', bare: true, clef, options: [answer, ...others].sort(), answer, fixed: true,
+    why: `From the bottom it’s ${chord(...args).map(pretty).join(', ')}. ${args[1] === 'sus4' ? `The fourth has replaced the third, so it’s ${answer}.` : args[2] ? `Stack it in skips and ${root} is the root, so it’s ${answer}.` : `It’s stacked in skips from ${root}, so it’s ${answer}.`}`, remake: () => readChord(list, clef) };
+}
+
+// See a stack of notes and play it.
+function playStack(list, options = {}) {
+  return { ...tune('Read this chord, then play it.', stack(...pick(list)) + ':w', { skill: 'read-chords', bare: true, ...options }), remake: () => playStack(list, options) };
+}
+
+/* A new tune every time, so you read it instead of remembering it. `pool` is
+   the notes it may use, in order. It moves by step or skip, and ends on the note
+   `home`. `rhythms` is a list of ways to fill a bar. The last bar uses `last`. */
+function freshTune({ pool, home = pool[0], bars = 2, rhythms = ['q q q q'], last = 'w', prompt = 'A brand new tune. Read it and play.', bpm = null, ...options }) {
+  let at = pick([0, 1, 2]), before = '';
+  const fills = Array.from({ length: bars }, (_, b) => (b === bars - 1 ? last : pick(rhythms)).split(' '));
+  let left = fills.flat().length;                                // how many notes are still to come
+  const text = fills.map((lengths, b) => {
+    return lengths.map((length, i) => {
+      const ending = b === bars - 1 && i === lengths.length - 1;
+      left--;
+      // Never stray further than steps and skips can bring back home.
+      const near = move => pool[at + move] && Math.abs(at + move - pool.indexOf(home)) <= left * 2;
+      if (!ending && (b || i)) at += pick([1, 1, 1, -1, -1, -1, 2, -2, 0].filter(near));
+      const name = ending ? home : pool[at];
+      const token = name + (length === before ? '' : ':' + length);
+      before = length;
+      return token;
+    }).join(' ');
+  }).join(' | ');
+  const again = { pool, home, bars, rhythms, last, prompt, bpm, ...options };
+  return { ...(bpm ? inTime(prompt, text, bpm, options) : tune(prompt, text, options)), remake: () => freshTune(again) };
+}
+
+/* Words to learn. `bank` is a list of [word, meaning]. It asks either way round. */
+function term(bank) {
+  const [word, meaning] = pick(bank), forward = pick([true, false]);
+  const others = shuffle(bank.filter(b => b[1] !== meaning)).slice(0, 2);
+  return { type: 'choice', skill: 'sheet-words', remake: () => term(bank),
+    prompt: forward ? `What does “${word}” mean?` : `Which one means “${meaning}”?`,
+    options: [[word, meaning], ...others].map(b => b[forward ? 1 : 0]), answer: forward ? meaning : word, why: `“${word}” means “${meaning}”.` };
 }
 
 // Play one chord from its name, in any octave. Nothing is shown until you slip.

@@ -76,6 +76,10 @@ svg { display: block; width: 100%; }
 #path-screen { display: flex; flex-direction: column; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 22px; z-index: 2; }
 .wordmark { font-weight: 800; font-size: 24px; letter-spacing: -.01em; }
+/* The switch between the two paths */
+#tracks { display: flex; padding: 4px; border-radius: 999px; background: var(--night-2); margin-right: auto; }
+.track { min-height: 46px; padding: 4px 20px; border-radius: 999px; color: var(--soft); font-weight: 800; font-size: 18px; white-space: nowrap; }
+.track[aria-pressed="true"] { background: var(--lamp); color: var(--ink); }
 #stats { display: flex; align-items: center; gap: 20px; min-height: 52px; padding: 6px 18px; border-radius: 999px; background: var(--night-2); }
 #stats:active { background: var(--night-3); }
 .stat { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
@@ -163,6 +167,11 @@ svg { display: block; width: 100%; }
 .option { min-width: 136px; min-height: 68px; padding: 12px 28px; border-radius: 22px; background: var(--night-2); box-shadow: inset 0 0 0 3px var(--night-3); font-weight: 700; font-size: 22px; transition: transform .12s; }
 .option:active { transform: scale(.96); }
 .option:disabled { cursor: default; }
+/* An answer that is a picture of some music */
+.option.picture { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 120px; max-width: min(46%, 400px); padding: 8px; }
+.picture-name { font-size: 17px; }
+.option.picture .staff { pointer-events: none; padding: 2px 8px; border-radius: 15px; }
+.option.picture .staff svg { min-height: 64px; max-height: 21vh; }
 .option.right { background: var(--right); color: var(--ink); box-shadow: none; }
 .option.wrong { background: var(--wrong); color: var(--ink); box-shadow: none; }
 .option.right::after { content: " ✓"; }
@@ -180,9 +189,17 @@ svg { display: block; width: 100%; }
 .staff { flex: 0 1 auto; min-height: 84px; display: flex; flex-direction: column; align-items: center; }
 .staff svg { flex: 0 1 auto; min-height: 0; max-width: 100%; }
 .staff p { text-align: center; font-size: 14px; line-height: 1; padding-bottom: 6px; color: #6d6077; }
+.staff.lines { align-items: flex-start; }
 .staff .line { stroke: #8d8394; stroke-width: 1.4; }
 .staff .time { font: 800 27px Georgia, "Times New Roman", serif; text-anchor: middle; fill: currentColor; }
 .staff .letter { font-size: 16px; font-weight: 800; text-anchor: middle; fill: #7a4b12; }
+.staff .finger { font-size: 15px; font-weight: 800; text-anchor: middle; fill: currentColor; }
+.staff .dyn { font: italic 700 23px Georgia, "Times New Roman", serif; text-anchor: middle; fill: currentColor; }
+.staff .dyn.left { font-size: 20px; text-anchor: start; }
+.staff .words { font: italic 700 18px Georgia, "Times New Roman", serif; fill: currentColor; }
+.staff .symbol { font-size: 17px; font-weight: 800; fill: currentColor; }
+.staff .star { font-size: 17px; text-anchor: middle; fill: currentColor; }
+.staff.tappable { cursor: pointer; }
 .note.now { color: #c2410c; }
 .note.done { color: #0f8a78; }
 .note.missed { color: #c22f45; opacity: .75; }
@@ -319,10 +336,15 @@ dialog p { color: var(--soft); }
   .goal-option span { font-size: 16px; }
   .sheet-buttons { margin-top: 14px; }
 }
+/* Upright iPads: the switch needs the room more than the name does */
+@media (max-width: 900px) {
+  .wordmark { display: none; }
+}
 /* Narrow windows, such as Split View */
 @media (max-width: 600px) {
-  .wordmark { display: none; }
-  .topbar { justify-content: center; padding: 8px; }
+  .topbar { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; }
+  #tracks { margin: 0; }
+  .option.picture { max-width: 100%; }
   .ask, .learn { gap: 18px; }
   .ask-digby, .learn-digby { width: 74px; }
   .lesson-bar { padding: 10px 16px; gap: 12px; }

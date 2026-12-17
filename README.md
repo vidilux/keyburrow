@@ -32,7 +32,7 @@ Install it before you start playing. The Home Screen app and Safari keep separat
 
 In your repository choose **Add file > Upload files**, drag in everything from this folder again, and commit. Files with the same names are replaced. Open the app online and it fetches the new version in the background, then switches to it on the start screen or asks you on the path. Your progress is kept.
 
-If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js` (for example from `keyburrow-4` to `keyburrow-5`). Without that, iPads keep using the copy they saved.
+If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js` (for example from `keyburrow-5` to `keyburrow-6`). Without that, iPads keep using the copy they saved.
 
 ## What each file does
 
@@ -49,7 +49,9 @@ If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js
 | `js/builders.js` | Short helpers for writing lessons: scales, chords, songs, quizzes |
 | `js/units-3-to-10.js` | **Units 3 to 10** |
 | `js/units-11-to-17.js` | **Units 11 to 17**, intermediate and advanced |
-| `js/units.js` | The order of the units, the five starting levels, the tests for moving up a level, and what is unlocked |
+| `js/sheet-1-to-6.js` | **Sheet Music units 1 to 6**: staff, note lengths, time, reading, sharps and flats, keys |
+| `js/sheet-7-to-12.js` | **Sheet Music units 7 to 12**: intervals, chords, expression, tempo words, repeats, a whole page |
+| `js/units.js` | The two paths, the order of the units, the five starting levels, the tests for moving up a level, and what is unlocked |
 | `js/lesson.js` | Runs a lesson, with one function per exercise type |
 | `js/celebrate.js` | Flying notes and sparks |
 | `js/path.js` | The scrolling burrow |
