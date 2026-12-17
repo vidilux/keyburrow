@@ -10,12 +10,14 @@
      learn   Digby explains something.        { title, text, keys, glow, labels, play }
      tap     Press the right key(s).          { prompt, keys, accept, all?, together?, listen? }
      choice  Pick an answer.                  { prompt, options, answer, play?, keys?, glow? }
-     melody  Play notes at your own speed.    { prompt, keys, notes or score, guided? }
+     melody  Play notes at your own speed.    { prompt, keys, notes or score, warmup? }
      beat    Play in time with a ticking beat. { prompt, bpm, beats or rhythm or score, keys?, accept? }
 
    Shared settings:
      keys    [first, last] key on screen (both must be white keys)
-     glow    keys to light up
+     glow    keys to light up, on teaching cards and in questions about a lit key.
+             Never use it to show which key to press
+     warmup  true marks a first try at something new. Checkpoints leave these out
      labels  keys that show their letter
      play    notes to hear, where null is a silence
      skill   which skill this tests (saved for the Practice button)
@@ -94,12 +96,12 @@ const unit1Lessons = [
         why: 'These three sit close together, with a wider gap on each side.' },
       { type: 'tap', skill: 'black-groups', prompt: 'Tap a key in a group of three black keys.',
         keys: [C4, E5], accept: triosIn(C4, E5), why: 'The group of three is the bigger cluster.' },
-      { type: 'tap', skill: 'chords', together: true, prompt: 'Use two fingers. Press both glowing keys at the same time.',
-        keys: [C4, B4], glow: [61, 63], accept: [61, 63], why: 'Hold one key down, then add the other.' },
+      { type: 'tap', skill: 'chords', together: true, prompt: 'Use two fingers. Press the group of two black keys, both at the same time.',
+        keys: [C4, B4], accept: [61, 63], why: 'The group of two is the smaller one. Hold one key down, then add the other.' },
       { type: 'beat', skill: 'steady-beat', prompt: 'Tap along with a steady beat.', bpm: 66, beats: 8 },
       higherOrLower(F4, C5),
-      { type: 'melody', skill: 'play-tune', prompt: 'Follow the light. Your first black-key tune!',
-        keys: [C4, B4], notes: [66, 68, 70, 68, 66], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Your first black-key tune! Play the group of three from left to right, then back again.',
+        keys: [C4, B4], notes: [66, 68, 70, 68, 66], warmup: true },
       { type: 'tap', skill: 'high-low-keys', prompt: 'Tap the lowest white key you can see.', keys: [F3, G4], accept: [F3],
         why: 'The lowest key is the one furthest to the left.' },
       { type: 'tap', skill: 'black-groups', all: true, prompt: 'Tap every black key that is in a group of two.',
@@ -126,7 +128,7 @@ const unit1Lessons = [
       { type: 'beat', skill: 'steady-beat', prompt: 'Find C and tap it on every beat.', bpm: 66, beats: 8, keys: [C4, B4], accept: [C4] },
       { type: 'tap', skill: 'find-C', all: true, prompt: 'There are three Cs here. Tap them all.', keys: [C3, E5], accept: allOf('C', C3, E5), why: WHY_C },
       sameOrDifferent(),
-      { type: 'melody', skill: 'find-C', prompt: 'Follow the light from C to C and back.', keys: [C4, E5], notes: [C4, C5, C4, C5, C4], guided: true },
+      { type: 'melody', skill: 'find-C', prompt: 'Play the low C, then the high C. Keep going back and forth.', keys: [C4, E5], notes: [C4, C5, C4, C5, C4], warmup: true },
       { type: 'choice', skill: 'find-C', prompt: 'Where is C?', fixed: false,
         options: ['Left of two black keys', 'Left of three black keys', 'Between two black keys'],
         answer: 'Left of two black keys', why: WHY_C },
@@ -144,9 +146,9 @@ const unit1Lessons = [
       { type: 'learn', title: 'From C to C is an octave',
         text: 'Every C has the same letter, and they sound like the same note at different heights. The distance from one C to the next is called an octave.',
         keys: [C3, E5], glow: [C3, C4, C5], labels: [C3, C4, C5], play: [C3, C4, C5] },
-      { type: 'tap', skill: 'octaves', prompt: 'Middle C is glowing. Tap the C one octave higher.', keys: [C3, E5], glow: [C4], accept: [C5],
+      { type: 'tap', skill: 'octaves', prompt: 'Tap the C one octave higher than middle C.', keys: [C3, E5], accept: [C5],
         why: 'Higher means to the right. Find the next C past middle C.' },
-      { type: 'tap', skill: 'octaves', prompt: 'Middle C is glowing. Tap the C one octave lower.', keys: [C3, E5], glow: [C4], accept: [C3],
+      { type: 'tap', skill: 'octaves', prompt: 'Tap the C one octave lower than middle C.', keys: [C3, E5], accept: [C3],
         why: 'Lower means to the left. Find the next C before middle C.' },
       whichCWasThat(),
       { type: 'choice', skill: 'octaves', prompt: 'What do we call the distance from one C to the next C?',
@@ -174,13 +176,13 @@ const unit1Lessons = [
       { type: 'tap', skill: 'find-D', prompt: 'Tap D.', keys: [C4, B4], accept: [D4], why: 'D is tucked between the two black keys.' },
       { type: 'tap', skill: 'find-E', prompt: 'Tap E.', keys: [C4, B4], accept: [E4], why: 'E is just to the right of the two black keys.' },
       nameTheKey(D4, ['C', 'D', 'E'], 'It sits between the two black keys, so it is D.'),
-      { type: 'melody', skill: 'play-tune', prompt: 'Walk up: C, D, E.', keys: [C4, B4], notes: [C4, D4, E4], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Walk up: C, D, E.', keys: [C4, B4], notes: [C4, D4, E4], warmup: true },
       upOrDown(),
       nameTheKey(E5, ['C', 'D', 'E'], 'It is just to the right of the two black keys, so it is E.', [C4, G5]),
       { type: 'choice', skill: 'alphabet', prompt: 'Which letter comes just before C?', options: ['B', 'D', 'G'], answer: 'B',
         why: 'A, B, C. So B comes just before C.' },
       { type: 'tap', skill: 'find-D', all: true, prompt: 'Find both Ds.', keys: [C4, G5], accept: [D4, D5], why: 'Look for each group of two black keys. D is in the middle of it.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Up and back down, with no lights.', keys: [C4, B4], notes: [C4, D4, E4, D4, C4] },
+      { type: 'melody', skill: 'play-tune', prompt: 'Up and back down: C, D, E, D, C.', keys: [C4, B4], notes: [C4, D4, E4, D4, C4] },
       { type: 'tap', skill: 'find-E', prompt: 'Tap any E.', keys: [C3, B4], accept: [E3, E4], why: 'E is just to the right of two black keys.' },
       upOrDown(),
     ],
@@ -218,8 +220,8 @@ function sameOrDifferent() {
 /* Hear a C, then tap the one you heard. */
 function whichCWasThat() {
   const heard = pick([C3, C5]);
-  return { type: 'tap', skill: 'ear-octaves', remake: whichCWasThat, prompt: 'Listen. Which glowing C did you hear?', listen: heard,
-    keys: [C3, E5], glow: [C3, C5], accept: [heard],
+  return { type: 'tap', skill: 'ear-octaves', remake: whichCWasThat, prompt: 'Listen. Was that the lowest C or the highest C? Tap the one you heard.', listen: heard,
+    keys: [C3, E5], accept: [heard],
     why: heard === C3 ? 'That was the low C, on the left.' : 'That was the high C, on the right.' };
 }
 
@@ -246,8 +248,8 @@ const WHY_G = 'Find F, just left of three black keys. G is the next white key to
 function mysteryNote(choices) {
   const heard = pick(choices);
   return { type: 'tap', skill: 'ear-pitch', remake: () => mysteryNote(choices),
-    prompt: 'You’ll hear C, then a mystery note. Which glowing key is the mystery note?',
-    listen: [C4, null, heard], keys: HAND_KEYS, glow: choices, accept: [heard],
+    prompt: `You’ll hear middle C, then a mystery note. Is it middle C again, or ${noteName(choices[1])}? Tap the one you heard.`,
+    listen: [C4, null, heard], keys: HAND_KEYS, accept: [heard],
     why: heard === C4 ? 'It was C again. Both notes sounded the same.'
                       : `It was ${noteName(heard)}. It sounded higher than C.` };
 }
@@ -285,15 +287,15 @@ const unit2Lessons = [
         keys: HAND_KEYS, glow: FIVE, labels: FIVE, fingers: RIGHT_HAND, play: FIVE },
       { type: 'tap', skill: 'fingers', prompt: 'Keep your hand hovering there. Press middle C with your thumb.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4],
         why: 'Your thumb is finger 1. Its key is middle C, the one marked 1.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Walk up with fingers 1, 2, 3.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, D4, E4], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Walk up with fingers 1, 2, 3.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, D4, E4], warmup: true },
       { type: 'choice', skill: 'fingers', prompt: 'What number is the glowing finger?', hand: [5], hideNumbers: true,
         options: ['1', '4', '5'], answer: '5', fixed: true, why: 'Your pinky is the last finger, number 5.' },
       { type: 'tap', skill: 'fingers', prompt: 'Press the key under finger 4.', keys: HAND_KEYS, labels: [C4], accept: [F4],
         why: 'Finger 1 is on C, so count up: C, D, E, F. Finger 4 plays F.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'All five fingers, one after another.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: FIVE, guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'All five fingers, one after another.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: FIVE, warmup: true },
       { type: 'beat', skill: 'steady-beat', prompt: 'Play middle C with your thumb on every beat.', bpm: 69, beats: 8, keys: HAND_KEYS, accept: [C4] },
       whichFinger(E4, [1, 3, 5]),
-      { type: 'melody', skill: 'play-tune', prompt: 'Now walk back down, from finger 5 to finger 1.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [G4, F4, E4, D4, C4], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Now walk back down, from finger 5 to finger 1.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [G4, F4, E4, D4, C4], warmup: true },
       upOrDown(),
     ],
   },
@@ -307,11 +309,11 @@ const unit2Lessons = [
       stepOrSkip(C4, D4),
       stepOrSkip(C4, E4),
       { type: 'tap', skill: 'find-D', prompt: 'Thumb on C. Now press D with finger 2.', keys: HAND_KEYS, accept: [D4], why: 'D is one step up from C, between the two black keys.' },
-      { type: 'melody', skill: 'play-tune', prompt: 'Repeat each note: C C, D D, E E.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, C4, D4, D4, E4, E4], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Repeat each note: C C, D D, E E.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [C4, C4, D4, D4, E4, E4], warmup: true },
       nameTheKey(E4, ['C', 'D', 'E'], 'It is just to the right of the two black keys, so it is E.', HAND_KEYS),
       mysteryNote([C4, E4]),
       { type: 'melody', skill: 'play-tune', prompt: 'Skip up and back: C, E, C, E, C.', keys: HAND_KEYS, notes: [C4, E4, C4, E4, C4] },
-      { type: 'tap', skill: 'chords', together: true, prompt: 'Fingers 1 and 3 together. Press C and E at the same time.', keys: HAND_KEYS, glow: [C4, E4], fingers: RIGHT_HAND, accept: [C4, E4],
+      { type: 'tap', skill: 'chords', together: true, prompt: 'Fingers 1 and 3 together. Press C and E at the same time.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4, E4],
         why: 'Hold C with your thumb, then add E with finger 3.' },
       { type: 'beat', skill: 'steady-beat', prompt: 'Find E and play it on every beat, with finger 3.', bpm: 72, beats: 8, keys: HAND_KEYS, accept: [E4] },
       { type: 'melody', skill: 'play-tune', prompt: 'Does this one sound familiar?', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [E4, D4, C4, D4, E4, E4, E4] },
@@ -328,11 +330,11 @@ const unit2Lessons = [
       { type: 'tap', skill: 'find-F', prompt: 'Tap F.', keys: HAND_KEYS, accept: [F4], why: WHY_F },
       { type: 'tap', skill: 'find-G', prompt: 'Tap G.', keys: HAND_KEYS, accept: [G4], why: WHY_G },
       nameTheKey(F4, ['C', 'E', 'F', 'G'], WHY_F, HAND_KEYS),
-      { type: 'melody', skill: 'play-tune', prompt: 'Fingers 3, 4, 5 and back. Take it slowly.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [E4, F4, G4, F4, E4], guided: true },
+      { type: 'melody', skill: 'play-tune', prompt: 'Fingers 3, 4, 5 and back. Take it slowly.', keys: HAND_KEYS, fingers: RIGHT_HAND, notes: [E4, F4, G4, F4, E4], warmup: true },
       mysteryNote([C4, G4]),
       { type: 'tap', skill: 'find-G', all: true, prompt: 'Find both Gs.', keys: [C4, B5], accept: [G4, G5], why: WHY_G },
       stepOrSkip(E4, G4),
-      { type: 'melody', skill: 'play-tune', prompt: 'No lights: F, G, F, E.', keys: HAND_KEYS, notes: [F4, G4, F4, E4] },
+      { type: 'melody', skill: 'play-tune', prompt: 'Play F, G, F, E.', keys: HAND_KEYS, notes: [F4, G4, F4, E4] },
       nameTheKey(G4, ['D', 'F', 'G'], 'F sits just left of the three black keys, and this is one step above F, so it is G.', HAND_KEYS),
       { type: 'beat', skill: 'steady-beat', prompt: 'Find G and play it on every beat, with finger 5.', bpm: 72, beats: 8, keys: HAND_KEYS, accept: [G4] },
       { type: 'tap', skill: 'find-F', prompt: 'Tap any F.', keys: [F3, G5], accept: [F3, F4, F5], why: WHY_F },
@@ -352,7 +354,7 @@ const unit2Lessons = [
       { type: 'melody', skill: 'play-tune', prompt: 'Up and down the whole hand.', keys: HAND_KEYS, notes: [C4, D4, E4, F4, G4, F4, E4, D4, C4] },
       whichFinger(G4, [3, 4, 5]),
       mysteryNote([C4, G4]),
-      { type: 'tap', skill: 'chords', together: true, prompt: 'Thumb and pinky together. Press C and G at the same time.', keys: HAND_KEYS, glow: [C4, G4], fingers: RIGHT_HAND, accept: [C4, G4],
+      { type: 'tap', skill: 'chords', together: true, prompt: 'Thumb and pinky together. Press C and G at the same time.', keys: HAND_KEYS, fingers: RIGHT_HAND, accept: [C4, G4],
         why: 'Hold C with your thumb, then add G with your pinky.' },
       { type: 'melody', skill: 'fingers', prompt: 'Finger code! Play 5, 4, 3, 2, 1.', keys: HAND_KEYS, labels: [C4], byFinger: true, notes: [G4, F4, E4, D4, C4] },
       stepOrSkip(F4, G4),

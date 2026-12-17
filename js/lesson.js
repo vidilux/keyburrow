@@ -291,7 +291,8 @@ const Lesson = (() => {
 
     /* Play notes or chords in order, at your own speed. The music is either
        `notes` (shown as letters) or `score` (shown on a staff). About one slip
-       in ten is forgiven. After a slip the right key lights up to help.
+       in ten is forgiven. Nothing shows which key comes next. If you keep
+       missing the same one, the question ends and the answer is shown.
        If the step has `bass`, its chords can be played in any octave and any
        order, but a key listed in `bass` must be the lowest. */
     melody(step, stage) {
@@ -315,7 +316,7 @@ const Lesson = (() => {
         stage.append(listen);
       }
 
-      let at = 0, slips = 0, wrongBottom = false;
+      let at = 0, slips = 0, misses = 0, wrongBottom = false;
       const down = new Map();            // keys held right now, each with the press it came from
       const kb = showPiano(step, {
         onPress(midi) {
@@ -326,14 +327,17 @@ const Lesson = (() => {
           const letter = m => m % 12;    // the same for a note in every octave
           if (step.bass ? !want.map(letter).includes(letter(midi)) : !want.includes(midi)) {
             slips += 1;
+            misses += 1;                 // wrong keys since the last right note or chord
             kb.flash(midi, 'wrong');
-            if (step.strict) {           // a level test: no lights until the question is over
-              if (slips <= allowed) return setBar({ text: 'Oops! Not that one. Keep going.' });
+            // A level test stops at the first slip too many. Elsewhere you get a few tries.
+            if (step.strict ? slips > allowed : misses >= want.length + 2) {
               reveal(kb, want, step);
-              return answer(step, false, 'The right keys are lit up now.');
+              return answer(step, false, want.length > 1 ? 'The right keys are lit up now.' : 'The right key is lit up now.');
             }
-            kb.mark(want, 'glow');
-            setBar({ text: want.length > 1 ? 'Oops! Play the glowing keys together.' : 'Oops! The glowing key comes next.' });
+            const named = !step.strict && (!isBlack(midi) || namesBlackKeys(step));
+            // Right letter, wrong octave: say which way to go.
+            const twin = step.strict ? undefined : want.find(m => m % 12 === midi % 12);
+            setBar({ text: twin !== undefined ? `Right letter, but you need the one ${midi > twin ? 'lower down' : 'higher up'}.` : named ? `Oops! That was ${noteName(midi, step.flats)}. Look again.` : 'Oops! Not that one. Look again.' });
             return;
           }
           kb.flash(midi, 'right', 300);
@@ -362,7 +366,12 @@ const Lesson = (() => {
           return;
         }
         if (step.bass && step.bass[at] !== null && letter(got[0]) !== letter(step.bass[at])) {
+          if (step.strict && !wrongBottom) slips += 1;     // in a level test this is a slip
           wrongBottom = true;
+          if (step.strict) {
+            if (slips > allowed) { reveal(kb, want, step); return answer(step, false, 'Check which note goes at the bottom.'); }
+            return setBar({ text: 'Not quite. Look again.' });
+          }
           return setBar({ text: `Those are the right notes. Now play them with ${noteName(step.bass[at], step.flats)} at the bottom.` });
         }
         wrongBottom = false;
@@ -370,6 +379,7 @@ const Lesson = (() => {
         if (chips[at]) chips[at].classList.add('played');
         if (staff) staff.color(at, 'done');
         at += 1;
+        misses = 0;
         showNext();
         if (at === groups.length) {
           const right = slips <= allowed;
@@ -379,10 +389,8 @@ const Lesson = (() => {
       }
 
       function showNext() {
-        kb.unmark('glow');
         chips.forEach((c, i) => c.classList.toggle('next', i === at));
         if (staff) staff.now(at);
-        if (step.guided && groups[at]) kb.mark(groups[at], 'glow');
       }
       showNext();
     },

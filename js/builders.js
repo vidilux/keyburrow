@@ -80,9 +80,11 @@ const info = (title, text, options = {}) => {
 const quiz = (prompt, answer, others, why, options = {}) =>
   ({ type: 'choice', skill: 'theory', prompt, answer, options: options.fixed || [answer, ...others], why, ...options, fixed: !!options.fixed });
 
-// Play written music at your own speed.
+// Play written music at your own speed. Middle C is always on screen, with its
+// name on, so it's clear which octave the notes are in.
 const tune = (prompt, score, options = {}) =>
-  ({ type: 'melody', skill: 'read-play', prompt, score, ...settings(namesIn(score + ' ' + (options.left || '')), options) });
+  ({ type: 'melody', skill: 'read-play', prompt, score,
+    ...settings([...namesIn(score + ' ' + (options.left || '')), 'C4'], { labels: [C4], landmark: true, ...options }) });
 // Just the left hand, in the bass clef.
 const leftTune = (prompt, score, options = {}) => tune(prompt, score, { clef: 'bass', ...options });
 
@@ -168,9 +170,9 @@ function song({ title, text, phrases, read, bpm, clef = 'treble', options = {}, 
     const { score, ...own } = part;
     const both = { ...options, ...own, clef, bpm };
     const which = `${title}, ${['first', 'second', 'third', 'fourth'][i]} part`;
-    steps.push(tune(`${which}. Follow the lights.`, part.score, { ...both, guided: true }));
+    steps.push(tune(`${which}. Read it slowly.`, part.score, { ...both, warmup: true }));
     if (read) steps.push(i % 2 ? findNote(read, clef) : readNote(read, clef));
-    steps.push(tune(`${which}, with no lights.`, part.score, both));
+    steps.push(tune(`${which}, all the way through.`, part.score, both));
     if (i < 2) steps.push(inTime(`${which}, in time.`, part.score, bpm, both));
   });
   steps.push(...extra);
@@ -184,7 +186,7 @@ function song({ title, text, phrases, read, bpm, clef = 'treble', options = {}, 
    of different types where possible, with the hints taken away. */
 function exam(lessons) {
   return shuffle(lessons.flatMap(l => {
-    const pool = shuffle(l.build().filter(s => s.type !== 'learn' && !s.guided));
+    const pool = shuffle(l.build().filter(s => s.type !== 'learn' && !s.warmup));
     const chosen = [];
     for (const s of pool) if (chosen.length < 3 && !chosen.some(c => c.type === s.type)) chosen.push(s);
     for (const s of pool) if (chosen.length < 3 && !chosen.includes(s)) chosen.push(s);

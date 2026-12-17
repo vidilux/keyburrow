@@ -42,7 +42,7 @@ const unit11 = unit('u11', 'New rhythms', '#2f5a4e', [
     quiz('How many big beats does a 6/8 bar have?', 'Two', ['Three', 'Six'], 'Six eighth notes in two groups of three make two big beats.', { rhythm: 'e e e e e e', time: '6/8' }),
     clap('Long-short, long-short.', 'q e q e q. q.', 54, { time: '6/8' }),
     info('Greensleeves', 'An old English tune in A minor. Dotted eighths and sixteenths give it a lilt: long, very short, medium.', { score: 'A4:e | C5:q D5:e E5:e. F5:s E5:e | D5:q B4:e G4:e. A4:s B4:e', time: '6/8', pickup: 0.5, bpm: 44 }),
-    tune('The first line.', 'A4:e | C5:q D5:e E5:e. F5:s E5:e | D5:q B4:e G4:e. A4:s B4:e', { time: '6/8', pickup: 0.5, bpm: 44, guided: true }),
+    tune('The first line.', 'A4:e | C5:q D5:e E5:e. F5:s E5:e | D5:q B4:e G4:e. A4:s B4:e', { time: '6/8', pickup: 0.5, bpm: 44, warmup: true }),
     tune('The second line. Watch for G sharp.', 'C5:q A4:e A4:e. G#4:s A4:e | B4:q G#4:e E4:q.', { time: '6/8', bpm: 44 }),
     inTime('An easier six-eight tune, in time.', 'C4:e E4 G4 G4 E4 C4 | D4 F4 A4 G4:q. | E4:e G4 E4 D4 F4 D4 | C4:q. C4', 48, { time: '6/8' }),
     tune('Greensleeves, both lines.', 'A4:e | C5:q D5:e E5:e. F5:s E5:e | D5:q B4:e G4:e. A4:s B4:e | C5:q A4:e A4:e. G#4:s A4:e | B4:q G#4:e E4:q', { time: '6/8', pickup: 0.5, bpm: 44 }),
@@ -55,7 +55,7 @@ const unit11 = unit('u11', 'New rhythms', '#2f5a4e', [
 const unit12 = unit('u12', 'Richer chords', '#4d5a2f', [
   lesson('u12-l1', 'Minor chords', 'Am', 'One key lower, and the whole mood changes.', () => [
     info('Major to minor', 'Take a major chord and lower the middle note by a half step. C E G becomes C E♭ G: C minor, written Cm.', { score: stack('C4') + ':w | ' + stack('C4', 'minor') }),
-    tune('Hear the mood change.', `${stack('C4')}:h ${stack('C4', 'minor')} | ${stack('C4')}:w`, { guided: true }),
+    tune('Hear the mood change.', `${stack('C4')}:h ${stack('C4', 'minor')} | ${stack('C4')}:w`, { warmup: true }),
     quiz('How do you turn a major chord into a minor chord?', 'Lower the middle note', ['Lower the top note', 'Raise the bottom note'], 'The middle note, the third, decides between major and minor.'),
     info('Am, Dm and Em', 'These three minor chords use only white keys, so they fit neatly with C, F and G.', { score: `${stack('A3', 'minor')}:w | ${stack('D4', 'minor')} | ${stack('E4', 'minor')}` }),
     playChord(chord('A3', 'minor'), 'an A minor chord'),
@@ -68,7 +68,7 @@ const unit12 = unit('u12', 'Richer chords', '#4d5a2f', [
   ]),
   lesson('u12-l2', 'Inversions', 'C/E', 'The same chord with a different note at the bottom.', () => [
     info('Turning chords over', 'Move the bottom note of C to the top and you get E G C. It’s still C, now in first inversion. Musicians write it C/E: C with E at the bottom. Turn it again for second inversion: G C E.', { score: `${stack('C4')}:w | ${stack('C4', 'major', 1)} | ${stack('C4', 'major', 2)}` }),
-    tune('Climb through the inversions.', `${stack('C4')}:h ${stack('C4', 'major', 1)} | ${stack('C4', 'major', 2)} ${stack('C5')}`, { guided: true }),
+    tune('Climb through the inversions.', `${stack('C4')}:h ${stack('C4', 'major', 1)} | ${stack('C4', 'major', 2)} ${stack('C5')}`, { warmup: true }),
     quiz('Which C chord is this?', 'First inversion', ['Root position', 'Second inversion'], 'E is at the bottom, so it has been turned over once.', { score: stack('C4', 'major', 1) + ':w' }),
     quiz('In second inversion, which note of a C chord is at the bottom?', 'G', ['C', 'E'], 'Root position has C, first inversion has E, and second inversion has G at the bottom.'),
     tune('F, in all three positions.', `${stack('F4')}:h ${stack('F4', 'major', 1)} | ${stack('F4', 'major', 2)}:w`),
@@ -82,7 +82,7 @@ const unit12 = unit('u12', 'Richer chords', '#4d5a2f', [
     info('Numbers for chords', 'Number the notes of the C scale from 1 to 7, and build a chord on each one. C is I, F is IV, G is V and A minor is vi. Small numerals mean minor.', { score: `${stack('C4')}:w | ${stack('F4')} | ${stack('G4')} | ${stack('A4', 'minor')}` }),
     quiz('In C major, which chord is V?', 'G', ['F', 'A minor'], 'Count up the scale: C, D, E, F, G. G is the fifth.'),
     quiz('In C major, which chord is vi?', 'A minor', ['G', 'D minor'], 'A is the sixth note, and its chord is minor, so it gets small numerals.'),
-    tune('I, V, vi, IV, with smooth hand moves.', 'C4+E4+G4:w | B3+D4+G4 | C4+E4+A4 | C4+F4+A4', { guided: true }),
+    tune('I, V, vi, IV, with smooth hand moves.', 'C4+E4+G4:w | B3+D4+G4 | C4+E4+A4 | C4+F4+A4', { warmup: true }),
     tune('Play I, V, vi, IV.', 'C4+E4+G4:w | B3+D4+G4 | C4+E4+A4 | C4+F4+A4'),
     inTime('Two beats on each.', 'C4+E4+G4:h B3+D4+G4 | C4+E4+A4 C4+F4+A4', 76),
     tune('Add a bass note for each chord.', 'C4+E4+G4:w | B3+D4+G4 | C4+E4+A4 | C4+F4+A4', { left: 'C3:w | G2 | A2 | F2' }),
@@ -94,7 +94,7 @@ const unit12 = unit('u12', 'Richer chords', '#4d5a2f', [
     info('Let the tune sing', 'On a real piano you’d play the melody louder than the chords. A screen can’t feel how hard you press, so here, hold the chords underneath and listen for the tune on top.', { score: 'E5:h D5 | C5:w', left: 'C3+E3+G3:w | F3+A3+C4' }),
     leftTune('Left hand first.', 'C3+E3+G3:w | A2+C3+E3 | F2+A2+C3 | G2+B2+D3'),
     tune('Now the melody.', 'E5:q D5 C5:h | C5:q B4 A4:h | A4:q B4 C5 A4 | B4:h D5'),
-    tune('Together, first half.', 'E5:q D5 C5:h | C5:q B4 A4:h', { left: 'C3+E3+G3:w | A2+C3+E3', guided: true }),
+    tune('Together, first half.', 'E5:q D5 C5:h | C5:q B4 A4:h', { left: 'C3+E3+G3:w | A2+C3+E3', warmup: true }),
     tune('Together, second half.', 'A4:q B4 C5 A4 | B4:h D5', { left: 'F2+A2+C3:w | G2+B2+D3' }),
     inTime('First half in time.', 'E5:q D5 C5:h | C5:q B4 A4:h', 66, { left: 'C3+E3+G3:w | A2+C3+E3' }),
     quiz('Which chords are these?', 'C, Am, F, G', ['C, G, Am, F', 'C, F, G, Am'], 'The lowest notes are C, A, F, G, and the chord on A is minor.', { score: 'C3+E3+G3:w | A2+C3+E3 | F2+A2+C3 | G2+B2+D3', clef: 'bass' }),
@@ -111,7 +111,7 @@ function keyLesson({ key, root, name, signs, count, fingers, trap, melody, chord
   const up = scale(root);
   return [
     info(`${name} major`, `${name} major has ${count}: ${signs}. ${trap}`, { score: run(up), key, fingers: fingering(up, fingers) }),
-    tune('Up the scale.', run(up), { key, guided: true, fingers: fingering(up, fingers) }),
+    tune('Up the scale.', run(up), { key, warmup: true, fingers: fingering(up, fingers) }),
     quiz('Which key has this signature?', `${name} major`, wrong, `${count[0].toUpperCase() + count.slice(1)}: ${signs}. That’s ${name} major.`, { note: up[0], key }),
     tune('Down the scale.', run([...up].reverse()), { key }),
     quiz(`Which notes change in ${name} major?`, signs, { D: ['F♯', 'F♯, C♯, G♯'], A: ['F♯, C♯', 'G♯, D♯, A♯'], Bb: ['B♭', 'B♭, E♭, A♭'], Eb: ['B♭, E♭', 'E♭, A♭, D♭'] }[key], `${name} major has ${signs}.`),
@@ -154,7 +154,7 @@ const alberti = (low, mid, high) => `${low}:e ${high} ${mid} ${high}`;
 const unit14 = unit('u14', 'Arpeggios and patterns', '#5a3147', [
   lesson('u14-l1', 'Broken chords', '⋰', 'Spread chords out into flowing patterns.', () => [
     info('Chords, one note at a time', 'A broken chord plays the notes in turn. Keep your hand in the shape of the chord and let each finger drop in order.', { score: 'C4:e E4 G4 E4 C4 E4 G4 E4 | C4 F4 A4 F4 C4 F4 A4 F4' }),
-    tune('C, then F.', 'C4:e E4 G4 E4 C4 E4 G4 E4 | C4 F4 A4 F4 C4 F4 A4 F4', { guided: true }),
+    tune('C, then F.', 'C4:e E4 G4 E4 C4 E4 G4 E4 | C4 F4 A4 F4 C4 F4 A4 F4', { warmup: true }),
     inTime('Keep it flowing.', 'C4:e E4 G4 E4 C4 E4 G4 E4 | C4 F4 A4 F4 C4 F4 A4 F4', 80),
     tune('Minor now.', 'A3:e C4 E4 C4 A3 C4 E4 C4 | A3 D4 F4 D4 A3 D4 F4 D4'),
     quiz('Which chords does this pattern use?', 'A minor and D minor', ['A major and D major', 'C major and F major'], 'A C E is A minor, and A D F is D minor turned over.', { score: 'A3:e C4 E4 C4 A3 C4 E4 C4 | A3 D4 F4 D4 A3 D4 F4 D4' }),
@@ -167,20 +167,20 @@ const unit14 = unit('u14', 'Arpeggios and patterns', '#5a3147', [
   ]),
   lesson('u14-l2', 'Alberti bass', 'Alb', 'The classic left-hand pattern: low, high, middle, high.', () => [
     info('Low, high, middle, high', 'Mozart loved this pattern. The left hand plays bottom, top, middle, top, over and over, while the right hand sings.', { score: `${alberti('C3', 'E3', 'G3')} ${alberti('C3', 'E3', 'G3')}`, clef: 'bass' }),
-    leftTune('Slowly at first.', `${alberti('C3', 'E3', 'G3')} ${alberti('C3', 'E3', 'G3')}`, { guided: true }),
+    leftTune('Slowly at first.', `${alberti('C3', 'E3', 'G3')} ${alberti('C3', 'E3', 'G3')}`, { warmup: true }),
     quiz('What order are the notes in an Alberti bass?', 'Low, high, middle, high', ['Low, middle, high, middle', 'High, low, middle, low'], 'The bottom note, then the top, then the middle, then the top again.'),
     leftTune('Change chords: C, then G7.', `${alberti('C3', 'E3', 'G3')} ${alberti('C3', 'E3', 'G3')} | ${alberti('D3', 'F3', 'G3')} ${alberti('C3', 'E3', 'G3')}`),
     inTime('Left hand in time.', `${alberti('C3', 'E3', 'G3')} ${alberti('C3', 'E3', 'G3')} | ${alberti('D3', 'F3', 'G3')} ${alberti('C3', 'E3', 'G3')}`, 80, { clef: 'bass' }),
     info('Mozart’s Sonata in C', 'The famous opening of K. 545. Both hands are written in the treble clef, because the left hand plays quite high.',
       { score: 'C5:h E5:q G5 | B4:q. C5:s D5 C5:q r', left: `${alberti('C4', 'E4', 'G4')} ${alberti('C4', 'E4', 'G4')} | ${alberti('D4', 'F4', 'G4')} ${alberti('C4', 'E4', 'G4')}`, leftClef: 'treble', bpm: 100 }),
     tune('Right hand alone.', 'C5:h E5:q G5 | B4:q. C5:s D5 C5:q r'),
-    tune('Both hands, first bar.', 'C5:h E5:q G5', { left: `${alberti('C4', 'E4', 'G4')} ${alberti('C4', 'E4', 'G4')}`, leftClef: 'treble', guided: true }),
+    tune('Both hands, first bar.', 'C5:h E5:q G5', { left: `${alberti('C4', 'E4', 'G4')} ${alberti('C4', 'E4', 'G4')}`, leftClef: 'treble', warmup: true }),
     tune('Both hands, both bars.', 'C5:h E5:q G5 | B4:q. C5:s D5 C5:q r', { left: `${alberti('C4', 'E4', 'G4')} ${alberti('C4', 'E4', 'G4')} | ${alberti('D4', 'F4', 'G4')} ${alberti('C4', 'E4', 'G4')}`, leftClef: 'treble' }),
     inTime('First bar in time.', 'C5:h E5:q G5', 76, { left: `${alberti('C4', 'E4', 'G4')} ${alberti('C4', 'E4', 'G4')}`, leftClef: 'treble' }),
   ]),
   lesson('u14-l3', 'Two-octave arpeggios', 'C–C', 'Sweep up the keyboard with your thumb tucking under.', () => [
     info('Travel up the keys', 'Play C, E, G with 1, 2, 3. Tuck your thumb under to the next C, then 2, 3, and finish on 5.', { score: ARP_C[0] + ':e ' + run(ARP_C.slice(1)) + ' r', fingers: fingering(ARP_C, '1231235') }),
-    tune('Up two octaves.', ARP_C[0] + ':e ' + run(ARP_C.slice(1)) + ' r', { guided: true, fingers: fingering(ARP_C, '1231235') }),
+    tune('Up two octaves.', ARP_C[0] + ':e ' + run(ARP_C.slice(1)) + ' r', { warmup: true, fingers: fingering(ARP_C, '1231235') }),
     tune('Up and back.', ARP_C[0] + ':e ' + run(upDown(ARP_C).slice(1)) + ' r r r'),
     inTime('Up in time.', ARP_C[0] + ':e ' + run(ARP_C.slice(1)) + ' r', 66),
     quiz('In a C arpeggio, where does the right thumb tuck under?', 'From G to C', ['From C to E', 'From E to G'], 'Fingers 1, 2, 3 play C, E, G. Then the thumb goes under to C.'),
@@ -192,7 +192,7 @@ const unit14 = unit('u14', 'Arpeggios and patterns', '#5a3147', [
   ]),
   lesson('u14-l4', 'Hand to hand', '⇄', 'One long ripple shared between both hands.', () => [
     info('Share the wave', 'The left hand starts a ripple and the right hand finishes it. It should sound like one hand with ten fingers.', { score: 'r:h C4:e E4 G4 C5', left: 'C3:e E3 G3 r r:h' }),
-    tune('Pass it across.', 'r:h C4:e E4 G4 C5', { left: 'C3:e E3 G3 r r:h', guided: true }),
+    tune('Pass it across.', 'r:h C4:e E4 G4 C5', { left: 'C3:e E3 G3 r r:h', warmup: true }),
     tune('A minor, the same way.', 'r:h A3:e C4 E4 A4', { left: 'A2:e C3 E3 r r:h' }),
     inTime('C in time.', 'r:h C4:e E4 G4 C5 | r:h C4:e E4 G4 C5', 72, { left: 'C3:e E3 G3 r r:h | C3:e E3 G3 r r:h' }),
     leftTune('Wide left-hand shape: 1, 5, 8, 10.', 'C3:e G3 C4 E4 C4 G3 C3:q | A2:e E3 A3 C4 A3 E3 A2:q'),
@@ -247,9 +247,9 @@ const unit15 = unit('u15', 'Advanced rhythm', '#4a2f5a', [
   lesson('u15-l4', 'Ragtime', 'rag', 'Scott Joplin’s The Entertainer.', () => [
     info('The Entertainer', 'Joplin wrote this in 1902. The right hand is syncopated while the left keeps a steady march. Here is the famous opening phrase, a little simplified.',
       { score: 'D4:s D#4 | E4:s C5:e E4:s C5:e E4:s C5:q r:s r:q', pickup: 0.5, bpm: 60 }),
-    tune('The hook, slowly.', 'D4:s D#4 | E4:s C5:e E4:s C5:e E4:s C5:q r:s r:q', { pickup: 0.5, bpm: 60, guided: true }),
+    tune('The hook, slowly.', 'D4:s D#4 | E4:s C5:e E4:s C5:e E4:s C5:q r:s r:q', { pickup: 0.5, bpm: 60, warmup: true }),
     clap('Tap the rhythm of The Entertainer.', 's e s e s q r:s r:q', 54),
-    tune('The Entertainer’s hook, with no lights.', 'D4:s D#4 | E4:s C5:e E4:s C5:e E4:s C5:q r:s r:q', { pickup: 0.5, bpm: 60 }),
+    tune('The Entertainer’s hook, all the way through.', 'D4:s D#4 | E4:s C5:e E4:s C5:e E4:s C5:q r:s r:q', { pickup: 0.5, bpm: 60 }),
     tune('The Entertainer’s reply, up high.', 'C5:s D5 D#5 | E5 C5 D5 E5:e B4:s D5:e C5:h', { pickup: 0.75, bpm: 60 }),
     quiz('What does the left hand do in ragtime?', 'Keeps a steady beat', ['Plays the same tune', 'Rests'], 'A steady left hand makes the right hand’s syncopation stand out.'),
     leftTune('A ragtime left hand: low note, then chord.', 'C3:e E3+G3 G2 E3+G3 C3 E3+G3 G2 E3+G3'),
@@ -268,7 +268,7 @@ const BAR_C = shuffleBar('C3', 'G3', 'A3'), BAR_F = shuffleBar('F2', 'C3', 'D3')
 const unit16 = unit('u16', 'Seventh chords and blues', '#2f3f6b', [
   lesson('u16-l1', 'Seventh chords', 'C7', 'Add a fourth note for a richer, jazzier sound.', () => [
     info('Four-note chords', 'Skip one more letter on top of a chord and you get a seventh. Cmaj7 adds B and sounds dreamy. C7 adds B♭ and sounds restless.', { score: `${stack('C4', 'maj7')}:w | ${stack('C4', 'dom7')}` }),
-    tune('Cmaj7, then C7.', `${stack('C4', 'maj7')}:w | ${stack('C4', 'dom7')}`, { guided: true }),
+    tune('Cmaj7, then C7.', `${stack('C4', 'maj7')}:w | ${stack('C4', 'dom7')}`, { warmup: true }),
     hearWhich('Which chord is this?', { Cmaj7: spread('C4', 'maj7'), C7: spread('C4', 'dom7') },
       { skill: 'ear-chords', why: 'Cmaj7 has B on top and sounds smooth. C7 has B♭ and wants to move on.' }),
     quiz('Which notes make G7?', 'G, B, D, F', ['G, B, D, F♯', 'G, B♭, D, F'], 'A G chord plus F, the note a whole step below G.'),
@@ -281,7 +281,7 @@ const unit16 = unit('u16', 'Seventh chords and blues', '#2f3f6b', [
   ]),
   lesson('u16-l2', 'Two, five, one', 'ii V I', 'The most common chord journey in jazz.', () => [
     info('ii, V, I', 'In C that’s Dm7, G7, Cmaj7. Each chord leans into the next, and it ends feeling like home. Placed close together, your hand barely moves.', { score: 'D4+F4+A4+C5:w | D4+F4+G4+B4 | C4+E4+G4+B4:w' }),
-    tune('Dm7, G7, Cmaj7.', 'D4+F4+A4+C5:w | D4+F4+G4+B4 | C4+E4+G4+B4:w', { guided: true }),
+    tune('Dm7, G7, Cmaj7.', 'D4+F4+A4+C5:w | D4+F4+G4+B4 | C4+E4+G4+B4:w', { warmup: true }),
     quiz('From Dm7 to this G7, which notes stay the same?', 'D and F', ['A and C', 'G and B'], 'D and F are in both chords. Only the top two notes move down a step.', { score: 'D4+F4+A4+C5:h D4+F4+G4+B4' }),
     tune('With a bass note under each.', 'D4+F4+A4+C5:w | D4+F4+G4+B4 | C4+E4+G4+B4', { left: 'D3:w | G2 | C3' }),
     inTime('ii, V, I, in time.', 'D4+F4+A4+C5:w | D4+F4+G4+B4 | C4+E4+G4+B4', 100, { left: 'D3:w | G2 | C3' }),
@@ -294,7 +294,7 @@ const unit16 = unit('u16', 'Seventh chords and blues', '#2f3f6b', [
   ]),
   lesson('u16-l3', 'The blues scale', '♭5', 'Six notes with a whole lot of feeling.', () => [
     info('The blues scale', 'C, E♭, F, G♭, G, B♭, and back to C. Over a blues, almost any order sounds good, so it’s perfect for making things up.', { score: 'C4:q Eb4 F4 Gb4 | G4 Bb4 C5:h', letters: true }),
-    tune('Up the blues scale.', 'C4:q Eb4 F4 Gb4 | G4 Bb4 C5:h', { guided: true }),
+    tune('Up the blues scale.', 'C4:q Eb4 F4 Gb4 | G4 Bb4 C5:h', { warmup: true }),
     tune('Down the blues scale.', 'C5:q Bb4 G4 Gb4 | F4 Eb4 C4:h'),
     quiz('Which note gives the blues scale its spicy “blue” sound here?', 'G♭', ['D', 'A'], 'G♭ squeezes between F and G. D and A aren’t in this scale at all.'),
     tune('Lick one.', 'C4:e Eb4 F4 Gb4 F4 Eb4 C4:q'),
@@ -307,7 +307,7 @@ const unit16 = unit('u16', 'Seventh chords and blues', '#2f3f6b', [
   ]),
   lesson('u16-l4', 'Twelve-bar blues', '12', 'The form behind blues and early rock and roll.', () => [
     info('Twelve bars, three chords', 'Four bars of C, two of F, two of C, then G, F, C, and G to turn around. Musicians everywhere know this map by heart.', { score: `${BAR_C} | ${BAR_F}`, clef: 'bass', bpm: 120 }),
-    leftTune('The shuffle pattern on C.', BAR_C, { guided: true }),
+    leftTune('The shuffle pattern on C.', BAR_C, { warmup: true }),
     leftTune('The shuffle pattern on F.', BAR_F),
     leftTune('The shuffle pattern on G.', BAR_G),
     quiz('In a 12-bar blues in C, which chord comes in bar 5?', 'F', ['C', 'G'], 'Four bars of C come first, then bar 5 moves to F.'),
