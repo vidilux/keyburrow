@@ -2,8 +2,8 @@
 
    Lesson.start(lesson, { onFinish, onQuit }) works through the steps that
    build() returned. A wrong answer sends that step to the back of the line,
-   so it comes round again before the lesson ends. Checkpoints ask each
-   question once and need a pass mark instead. */
+   so it comes round again before the lesson ends. Checkpoints and level tests
+   ask each question once and need a pass mark instead. */
 
 const Lesson = (() => {
   const PASS_MARK = 10;          // right answers needed in a 12-question checkpoint
@@ -96,10 +96,11 @@ const Lesson = (() => {
 
   function finish() {
     const { lesson, questions, mistakes, startedAt, awayMs, onFinish } = run;
+    const passMark = lesson.passMark || PASS_MARK;         // level tests bring their own
     const result = {
-      id: lesson.id, checkpoint: !!lesson.checkpoint, questions, mistakes,
+      id: lesson.id, checkpoint: !!lesson.checkpoint, levelTest: !!lesson.levelTest, passMark, questions, mistakes,
       right: questions - mistakes,
-      passed: !lesson.checkpoint || questions - mistakes >= PASS_MARK,
+      passed: !lesson.checkpoint || questions - mistakes >= passMark,
       seconds: Math.round((Date.now() - startedAt - awayMs) / 1000),
     };
     stop();
@@ -296,7 +297,8 @@ const Lesson = (() => {
     melody(step, stage) {
       const written = hasMusic(step) ? readMusic(step) : null;
       const groups = written ? written.events.map(e => e.midis) : step.notes.map(n => [].concat(n));
-      const allowed = Math.max(1, Math.floor(groups.length / 10));
+      // In a level test, a single chord must be right first time.
+      const allowed = step.strict && groups.length === 1 ? 0 : Math.max(1, Math.floor(groups.length / 10));
       const listen = listenButton(written ? 'Hear it' : 'Hear the tune',
         written ? playMusic(step, written, i => staff.look(i), () => staff.now(at)) : playKeys(step.notes, step.gap || 0.5), !step.hide);
       const staff = ask(stage, step, written ? listen : null);
@@ -325,6 +327,11 @@ const Lesson = (() => {
           if (step.bass ? !want.map(letter).includes(letter(midi)) : !want.includes(midi)) {
             slips += 1;
             kb.flash(midi, 'wrong');
+            if (step.strict) {           // a level test: no lights until the question is over
+              if (slips <= allowed) return setBar({ text: 'Oops! Not that one. Keep going.' });
+              reveal(kb, want, step);
+              return answer(step, false, 'The right keys are lit up now.');
+            }
             kb.mark(want, 'glow');
             setBar({ text: want.length > 1 ? 'Oops! Play the glowing keys together.' : 'Oops! The glowing key comes next.' });
             return;
@@ -553,5 +560,5 @@ const Lesson = (() => {
     return { hits, extras: unused.length, notes: wanted.length, passed: enough && unused.length <= Math.max(2, Math.floor(wanted.length / 4)) };
   }
 
-  return { start, stop, judgeTiming, PASS_MARK };
+  return { start, stop, judgeTiming };
 })();

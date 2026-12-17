@@ -20,7 +20,7 @@ const Store = (() => {
     xp: 0,               // all-time XP
     days: {},            // '2026-01-31': { xp: 25, frozen: false }
     streak: { count: 0, best: 0, lastDay: null, freezes: 0 },
-    lessons: {},         // 'u1-l1': { plays: 1, perfect: true }
+    lessons: {},         // 'u1-l1': { plays: 1, perfect: true }. Passed level tests are here too, as 'test-tunnel'
     skills: {},          // 'find-C': { right: 5, wrong: 1 }  (for the Practice button, later)
   });
 
@@ -104,7 +104,7 @@ const Store = (() => {
 
   /* ---------- Finishing a lesson ---------- */
 
-  /* `run` is { id, checkpoint, passed, mistakes, seconds, questions }.
+  /* `run` is { id, checkpoint, levelTest, passed, mistakes, seconds, questions }.
      Returns everything the results screen needs to celebrate. */
   function finishLesson(run) {
     const streakNews = checkStreak();   // in case days passed with the lesson left open
@@ -116,7 +116,7 @@ const Store = (() => {
       rewards.push(['Good effort', 5]);
     } else {
       const base = run.checkpoint ? 20 : 10;
-      rewards.push([firstTime ? (run.checkpoint ? 'Checkpoint passed' : 'Lesson complete') : 'Replay', firstTime ? base : base / 2]);
+      rewards.push([firstTime ? (run.levelTest ? 'Test passed' : run.checkpoint ? 'Checkpoint passed' : 'Lesson complete') : 'Replay', firstTime ? base : base / 2]);
       if (run.mistakes === 0) rewards.push(['No mistakes', 5]);
       if (run.seconds <= run.questions * 10) rewards.push(['Quick paws', 5]);
 
@@ -131,7 +131,7 @@ const Store = (() => {
     const streakGrew = extendStreak();
     let freezeEarned = false;
     if (streakGrew && data.streak.count % FREEZE_EVERY === 0) freezeEarned = addFreeze();
-    if (run.checkpoint && run.passed && firstTime) freezeEarned = addFreeze() || freezeEarned;
+    if (run.checkpoint && !run.levelTest && run.passed && firstTime) freezeEarned = addFreeze() || freezeEarned;
 
     const goal = goalXp();
     const saved = save();

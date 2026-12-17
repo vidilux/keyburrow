@@ -32,7 +32,7 @@ Install it before you start playing. The Home Screen app and Safari keep separat
 
 In your repository choose **Add file > Upload files**, drag in everything from this folder again, and commit. Files with the same names are replaced. Open the app online and it fetches the new version in the background, then switches to it on the start screen or asks you on the path. Your progress is kept.
 
-If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js` (for example from `keyburrow-2` to `keyburrow-3`). Without that, iPads keep using the copy they saved.
+If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js` (for example from `keyburrow-3` to `keyburrow-4`). Without that, iPads keep using the copy they saved.
 
 ## What each file does
 
@@ -49,7 +49,7 @@ If you edit a file yourself, also raise the number in the `CACHE` line of `sw.js
 | `js/builders.js` | Short helpers for writing lessons: scales, chords, songs, quizzes |
 | `js/units-3-to-10.js` | **Units 3 to 10** |
 | `js/units-11-to-17.js` | **Units 11 to 17**, intermediate and advanced |
-| `js/units.js` | The order of the units, the five starting levels and what is unlocked |
+| `js/units.js` | The order of the units, the five starting levels, the tests for moving up a level, and what is unlocked |
 | `js/lesson.js` | Runs a lesson, with one function per exercise type |
 | `js/celebrate.js` | Flying notes and sparks |
 | `js/path.js` | The scrolling burrow |

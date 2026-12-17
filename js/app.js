@@ -106,20 +106,45 @@ const App = (() => {
     return list;
   }
 
-  /* How good are you already? This decides where on the path you begin. */
+  /* How good are you already? This decides where on the path you begin.
+     Starting or moving higher up takes a test. New players begin at the first
+     level, and are offered the test once they've picked a daily goal. */
   function chooseLevel(firstTime = false) {
-    const list = pickList(LEVELS, Store.level || LEVELS[0].id);
-    const save = () => { Store.setLevel(list.chosen); if (firstTime) chooseGoal(true); else openPath(); };
+    if (firstTime) Store.setLevel(LEVELS[0].id);
+    const needsTest = level => unitsToProve(level).length > 0;
+    const list = pickList(LEVELS.map(l => ({ ...l, extra: needsTest(l) ? 'Test' : '' })), Store.level || LEVELS[0].id);
+    const save = () => {
+      const level = LEVELS.find(l => l.id === list.chosen);
+      if (firstTime) return chooseGoal(true, needsTest(level) ? () => offerTest(level, true) : null);
+      if (needsTest(level)) return offerTest(level);
+      const move = () => { Store.setLevel(level.id); openPath(); };
+      // Moving down is free, but say so if coming back up would take a test.
+      const now = LEVELS.find(l => l.id === Store.level) || LEVELS[0];
+      const downTo = UNITS.findIndex(u => u.id === level.start);
+      if (!unitsToProve(now, downTo).length) return move();
+      sheet('think', `Move down to ${level.name}?`,
+        `Coming back up to ${now.name} will take a test. Earlier units are already open, so you can play them without changing level.`,
+        [{ text: 'Move down', quiet: true, onTap: move }, { text: `Stay ${now.name}` }]);
+    };
     sheet(null, firstTime ? 'Hi, I’m Digby! How well do you play?' : 'Your level',
-      make('div', {}, make('p', {}, firstTime ? 'You’ll start at the right depth. You can change this later.' :
-        'This moves your starting point. Everything you’ve finished stays finished.'), list),
-      firstTime ? [{ text: 'Next', onTap: save }] : [{ text: 'Cancel', quiet: true }, { text: 'Save level', onTap: save }], !firstTime);
+      make('div', {}, make('p', {}, firstTime ? 'Already play? Pick your level. Those marked “Test” need a short test first.' :
+        'This moves your starting point. For levels marked “Test”, pass a short test first.'), list),
+      firstTime ? [{ text: 'Next', onTap: save }] : [{ text: 'Cancel', quiet: true }, { text: 'Choose level', onTap: save }], !firstTime);
   }
 
-  function chooseGoal(firstTime = false) {
+  /* The level only changes once the test is passed. */
+  function offerTest(level, firstTime = false) {
+    const test = levelTest(level), count = unitsToProve(level).length;
+    sheet('think', `Ready for the ${level.name} test?`,
+      `It has ${test.questions} questions on the ${count === 1 ? 'unit' : count + ' units'} you’d skip. Each is asked once, with no hints. Get at least ${test.passMark} right to ${firstTime ? `start at Unit ${UNITS.findIndex(u => u.id === level.start) + 1}. Otherwise you’ll begin at Unit 1, and you can try again any time` : 'move up'}.`,
+      [{ text: 'Not now', quiet: true }, { text: 'Start the test', onTap: () => play(test) }]);
+  }
+
+  // `next` runs after the goal is saved, if there's more to ask.
+  function chooseGoal(firstTime = false, next = null) {
     const list = pickList(Object.entries(Store.GOALS).map(([id, g]) => ({ ...g, id, extra: `${g.xp} XP` })), Store.goal || 'regular');
     sheet(firstTime ? 'happy' : null, firstTime ? 'How much shall we dig each day?' : 'Your daily goal', list,
-      [{ text: firstTime ? 'Start digging' : 'Save goal', onTap() { Store.setGoal(list.chosen); openPath(); } }],
+      [{ text: next ? 'Next' : firstTime ? 'Start digging' : 'Save goal', onTap() { Store.setGoal(list.chosen); openPath(); if (next) next(); } }],
       !firstTime);
   }
 
@@ -159,7 +184,8 @@ const App = (() => {
   function pickLesson(lesson) {
     if (!isUnlocked(lesson)) {
       const before = ALL_LESSONS[ALL_LESSONS.indexOf(lesson) - 1];
-      return toast(`Finish “${before.title}” first. Too easy? Tap your streak to change your level.`);
+      const canSkip = LEVELS.some(l => unitsToProve(l).length);
+      return toast(`Finish “${before.title}” first.${canSkip ? ' Too easy? Tap your streak to test for a higher level.' : ''}`);
     }
     const done = Store.isDone(lesson.id);
     sheet(null, lesson.title, lesson.blurb, [
@@ -172,7 +198,8 @@ const App = (() => {
     show('lesson');
     Lesson.start(lesson, {
       onFinish: result => showResults(lesson, result),
-      onQuit: () => sheet('sad', 'Leave this lesson?', 'You’ll lose your progress in it.', [
+      onQuit: () => sheet('sad', lesson.levelTest ? 'Leave this test?' : 'Leave this lesson?',
+        lesson.levelTest ? 'Your level will stay as it is.' : 'You’ll lose your progress in it.', [
         { text: 'Leave', quiet: true, onTap() { Lesson.stop(); openPath(); } },
         { text: 'Keep going' },
       ]),
@@ -182,12 +209,15 @@ const App = (() => {
   /* ---------- Results ---------- */
 
   function showResults(lesson, result) {
+    const level = lesson.levelTest;        // only set for a level test
+    if (level && result.passed) Store.setLevel(level.id);
     const r = Store.finishLesson(result);
     show('results');
 
-    const title = !result.passed ? 'So close!' : lesson.checkpoint ? 'Checkpoint passed!' :
+    const title = !result.passed ? (level ? 'Not quite yet' : 'So close!') : level ? 'Level up!' : lesson.checkpoint ? 'Checkpoint passed!' :
       result.mistakes === 0 ? 'Perfect lesson!' : 'Chamber lit!';
-    const line = !result.passed ? `You got ${result.right} of ${result.questions}. You need ${Lesson.PASS_MARK} to pass. Replay any lesson to warm up, then try again.` :
+    const line = !result.passed ? `You got ${result.right} of ${result.questions}. You need ${result.passMark} to pass. ${level ? 'Your level stays as it is for now. Keep digging, or try again with new questions.' : 'Replay any lesson to warm up, then try again.'}` :
+      level ? `You got ${result.right} of ${result.questions}. You’re now a ${level.name}, starting at Unit ${startUnit() + 1}.` :
       lesson.checkpoint ? `You got ${result.right} of ${result.questions}. Unit complete!` :
       result.mistakes === 0 ? 'Not a single slip.' :
       `You worked through ${result.mistakes} ${result.mistakes === 1 ? 'slip' : 'slips'} and got there.`;
@@ -248,7 +278,7 @@ const App = (() => {
     t.textContent = text;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+    toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(3400, text.length * 65));
   }
 
   /* ---------- New versions ---------- */
